@@ -23,8 +23,6 @@ import {
   DEFAULT_PROJECT_CODE,
   DEFAULT_PROJECT_ID,
   DEFAULT_PROJECT_TYPE,
-  INITIAL_MASCOT_MESSAGE,
-  MASCOT_QUOTES,
   STORAGE_KEY_ADMIN_CREDS,
   STORAGE_KEY_ADMIN_SESSION,
   STORAGE_KEY_GITHUB_SYNC,
@@ -118,7 +116,6 @@ export function App() {
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isClientPreview, setIsClientPreview] = useState(false);
-  const [mascotMessage, setMascotMessage] = useState(INITIAL_MASCOT_MESSAGE);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [projectModalState, setProjectModalState] = useState<{
@@ -456,11 +453,6 @@ export function App() {
     }
   };
 
-  const handleNextMascotQuote = () => {
-    const randomIndex = Math.floor(Math.random() * MASCOT_QUOTES.length);
-    setMascotMessage(MASCOT_QUOTES[randomIndex]);
-  };
-
   const handleSaveProjectModal = (
     updatedInfo: ProjectInfo,
     projectType: string
@@ -681,8 +673,9 @@ export function App() {
             />
 
             <MascotBanner
-              message={mascotMessage}
-              onNextQuote={handleNextMascotQuote}
+              project={fallbackProject}
+              milestones={fallbackMilestones}
+              logs={fallbackLogs}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
