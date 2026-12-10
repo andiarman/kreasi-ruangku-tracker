@@ -6,6 +6,7 @@
   type FormEvent,
 } from 'react';
 import type { DailyLog, Milestone, ToastType } from '../../types';
+import { renderStampedPhotoFromDataUrl } from '../../utils/photoWatermark';
 import { CameraCaptureModal } from './CameraCaptureModal';
 
 interface DailyLogModalProps {
@@ -14,23 +15,6 @@ interface DailyLogModalProps {
   onClose: () => void;
   onSave: (log: DailyLog) => void;
   onShowToast: (message: string, type: ToastType) => void;
-}
-
-function buildTimestampLabel(dateStr: string): string {
-  const now = new Date();
-  const timePart = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const dateObj = dateStr ? new Date(`${dateStr}T12:00:00`) : now;
-  const datePart = Number.isNaN(dateObj.getTime())
-    ? dateStr
-    : dateObj.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      });
-  return `📅 ${datePart} • ${timePart}`;
 }
 
 export function DailyLogModal({
@@ -65,85 +49,9 @@ export function DailyLogModal({
       setIsCameraModalOpen(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
-  }, [isOpen]);
+  }, [isOpen, milestones]);
 
   if (!isOpen) return null;
-
-  const drawTimestampOnCanvas = (
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    label: string
-  ) => {
-    const fontSize = Math.max(16, Math.round(width * 0.026));
-    ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
-    const paddingX = Math.round(fontSize * 0.7);
-    const paddingY = Math.round(fontSize * 0.45);
-    const margin = Math.round(fontSize * 0.8);
-
-    const textMetrics = ctx.measureText(label);
-    const boxWidth = textMetrics.width + paddingX * 2;
-    const boxHeight = fontSize + paddingY * 2;
-    const x = width - boxWidth - margin;
-    const y = height - boxHeight - margin;
-    const radius = Math.round(fontSize * 0.45);
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.82)';
-    ctx.strokeStyle = '#FFDE59';
-    ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.1));
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, boxWidth, boxHeight, radius);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + paddingX, y + boxHeight / 2);
-    ctx.restore();
-  };
-
-  const compressAndStampDataUrl = (
-    dataUrl: string,
-    stampDate: string,
-    withStamp: boolean
-  ): Promise<string> =>
-    new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 1400;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(dataUrl);
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-        if (withStamp) {
-          drawTimestampOnCanvas(ctx, width, height, buildTimestampLabel(stampDate));
-        }
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
-      };
-      img.onerror = () => resolve(dataUrl);
-      img.src = dataUrl;
-    });
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -163,7 +71,7 @@ export function DailyLogModal({
         setIsProcessingImage(false);
         return;
       }
-      const processed = await compressAndStampDataUrl(
+      const processed = await renderStampedPhotoFromDataUrl(
         rawDataUrl,
         date,
         addTimestamp
@@ -277,7 +185,7 @@ export function DailyLogModal({
                     onChange={(e) => setAddTimestamp(e.target.checked)}
                     className="accent-popCoral"
                   />
-                  Timestamp Tanggal
+                  Logo &amp; Timestamp
                 </label>
               </div>
 
@@ -307,8 +215,8 @@ export function DailyLogModal({
               />
 
               <p className="text-[10px] text-slate-500">
-                *Format JPG/PNG, maks 10MB. Timestamp tanggal &amp; jam otomatis
-                ditempel di sudut kanan bawah foto.
+                *Format JPG/PNG, maks 10MB. Semua foto otomatis diberi watermark
+                logo Petative Atelier &amp; timestamp tanggal.
               </p>
             </div>
 

@@ -1,4 +1,8 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  buildPhotoTimestampLabel,
+  renderStampedPhotoFromSource,
+} from '../../utils/photoWatermark';
 
 interface CameraCaptureModalProps {
   isOpen: boolean;
@@ -6,24 +10,6 @@ interface CameraCaptureModalProps {
   initialTimestampEnabled: boolean;
   onClose: () => void;
   onConfirmPhoto: (dataUrl: string, timestampEnabled: boolean) => void;
-}
-
-function formatLiveTimestamp(dateStr: string): string {
-  const now = new Date();
-  const timePart = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-  const dateObj = dateStr ? new Date(`${dateStr}T12:00:00`) : now;
-  const datePart = Number.isNaN(dateObj.getTime())
-    ? dateStr
-    : dateObj.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      });
-  return `📅 ${datePart} • ${timePart}`;
 }
 
 export function CameraCaptureModal({
@@ -41,12 +27,13 @@ export function CameraCaptureModal({
     initialTimestampEnabled
   );
   const [liveTimeLabel, setLiveTimeLabel] = useState(() =>
-    formatLiveTimestamp(dateStr)
+    buildPhotoTimestampLabel(dateStr, true)
   );
   const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState('');
   const [isReady, setIsReady] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -87,7 +74,6 @@ export function CameraCaptureModal({
             audio: false,
           });
         } catch {
-          // Fallback for desktop webcams that reject facingMode/resolution constraints
           stream = await navigator.mediaDevices.getUserMedia({
             video: true,
             audio: false,
@@ -132,84 +118,36 @@ export function CameraCaptureModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setLiveTimeLabel(formatLiveTimestamp(dateStr));
+    setLiveTimeLabel(buildPhotoTimestampLabel(dateStr, true));
     const timer = window.setInterval(() => {
-      setLiveTimeLabel(formatLiveTimestamp(dateStr));
+      setLiveTimeLabel(buildPhotoTimestampLabel(dateStr, true));
     }, 1000);
     return () => window.clearInterval(timer);
   }, [isOpen, dateStr]);
 
   if (!isOpen) return null;
 
-  const drawTimestampOnCanvas = (
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    label: string
-  ) => {
-    const fontSize = Math.max(16, Math.round(width * 0.026));
-    ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
-    const paddingX = Math.round(fontSize * 0.7);
-    const paddingY = Math.round(fontSize * 0.45);
-    const margin = Math.round(fontSize * 0.8);
-
-    const textMetrics = ctx.measureText(label);
-    const boxWidth = textMetrics.width + paddingX * 2;
-    const boxHeight = fontSize + paddingY * 2;
-    const x = width - boxWidth - margin;
-    const y = height - boxHeight - margin;
-    const radius = Math.round(fontSize * 0.45);
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
-    ctx.strokeStyle = '#FFDE59';
-    ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.1));
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, boxWidth, boxHeight, radius);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + paddingX, y + boxHeight / 2);
-    ctx.restore();
-  };
-
-  const handleSnap = () => {
+  const handleSnap = async () => {
     const video = videoRef.current;
-    if (!video || video.videoWidth === 0) return;
+    if (!video || video.videoWidth === 0 || isCapturing) return;
 
+    setIsCapturing(true);
     setIsFlashing(true);
     window.setTimeout(() => setIsFlashing(false), 180);
 
-    const maxDim = 1400;
-    let width = video.videoWidth;
-    let height = video.videoHeight;
-    if (width > maxDim || height > maxDim) {
-      if (width > height) {
-        height = Math.round((height * maxDim) / width);
-        width = maxDim;
-      } else {
-        width = Math.round((width * maxDim) / height);
-        height = maxDim;
-      }
+    const dataUrl = await renderStampedPhotoFromSource(
+      video,
+      video.videoWidth,
+      video.videoHeight,
+      dateStr,
+      timestampEnabled
+    );
+
+    setIsCapturing(false);
+    if (dataUrl) {
+      setCapturedPreview(dataUrl);
+      stopStream();
     }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0, width, height);
-    if (timestampEnabled) {
-      drawTimestampOnCanvas(ctx, width, height, formatLiveTimestamp(dateStr));
-    }
-
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-    setCapturedPreview(dataUrl);
-    stopStream();
   };
 
   const handleRetake = () => {
@@ -231,12 +169,14 @@ export function CameraCaptureModal({
       {/* Top Camera Toolbar */}
       <div className="max-w-3xl w-full mx-auto bg-popYellow neo-border rounded-md px-4 py-2.5 shadow-neo flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 bg-popCoral neo-border-sm rounded-sm flex items-center justify-center text-sm text-white">
-            📷
-          </span>
+          <img
+            src={`${import.meta.env.BASE_URL}logo-petative.svg`}
+            alt="Petative Atelier"
+            className="w-8 h-8 rounded-sm object-cover"
+          />
           <div>
             <h4 className="font-cute font-bold text-sm text-navyDark leading-tight">
-              Kamera Lapangan Kreasi Ruangku
+              Kamera Lapangan Petative Atelier
             </h4>
             <p className="text-[11px] font-bold text-slate-700">
               {capturedPreview
@@ -269,9 +209,9 @@ export function CameraCaptureModal({
                 ? 'bg-popPurple text-white'
                 : 'bg-white text-slate-600'
             }`}
-            title="Aktifkan/Matikan Timestamp di Foto"
+            title="Aktifkan/Matikan Watermark Logo & Timestamp"
           >
-            <i className="fa-solid fa-clock mr-1" /> Stamp{' '}
+            <i className="fa-solid fa-stamp mr-1" /> Watermark{' '}
             {timestampEnabled ? 'ON' : 'OFF'}
           </button>
           <button
@@ -334,10 +274,22 @@ export function CameraCaptureModal({
                 </div>
               )}
 
-              {/* Live Timestamp Watermark Preview */}
+              {/* Live Brand Logo + Timestamp Watermark Preview */}
               {timestampEnabled && (
-                <div className="absolute bottom-3 right-3 pointer-events-none bg-navyDark/85 border-2 border-popYellow text-white px-3 py-1 rounded-sm text-xs font-bold shadow-md">
-                  {liveTimeLabel}
+                <div className="absolute bottom-3 right-3 pointer-events-none bg-[#2E2D2C]/85 border-2 border-[#DD5B2B] px-2.5 py-1.5 rounded-sm flex items-center gap-2 shadow-md">
+                  <img
+                    src={`${import.meta.env.BASE_URL}logo-petative.svg`}
+                    alt=""
+                    className="w-7 h-7 rounded-xs object-cover shrink-0"
+                  />
+                  <div className="leading-tight">
+                    <div className="text-[10px] font-extrabold tracking-wider text-white">
+                      PETATIVE ATELIER
+                    </div>
+                    <div className="text-[10px] font-semibold text-[#F5DFD3]">
+                      {liveTimeLabel}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -382,9 +334,9 @@ export function CameraCaptureModal({
 
             <button
               type="button"
-              onClick={handleSnap}
-              disabled={!isReady || Boolean(cameraError)}
-              className="w-16 h-16 rounded-full bg-popCoral hover:brightness-105 text-white neo-border shadow-neo flex items-center justify-center text-2xl cursor-pointer disabled:opacity-50 active:translate-y-0.5 transition"
+              onClick={() => void handleSnap()}
+              disabled={!isReady || Boolean(cameraError) || isCapturing}
+              className="w-14 h-14 rounded-md bg-popCoral hover:brightness-105 text-white neo-border shadow-neo flex items-center justify-center text-xl cursor-pointer disabled:opacity-50 active:translate-y-0.5 transition"
               title="Jepret Foto"
             >
               <i className="fa-solid fa-camera" />
