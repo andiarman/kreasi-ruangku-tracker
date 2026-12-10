@@ -31,6 +31,7 @@ import {
   STORAGE_KEY_PROJECTS_MAP,
 } from './data/defaultData';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { exportProjectToPdf } from './services/exportProjectPdf';
 import {
   deleteProjectFromGitHub,
   fetchProjectByIdFromGitHub,
@@ -116,6 +117,7 @@ export function App() {
   );
 
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isClientPreview, setIsClientPreview] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -603,6 +605,19 @@ export function App() {
     );
   };
 
+  const handleExportPdf = async () => {
+    if (!canEdit || !activeDoc) return;
+    setIsExportingPdf(true);
+    try {
+      await exportProjectToPdf(activeDoc);
+      showToast('PDF arsip proyek berhasil diunduh!', 'success');
+    } catch {
+      showToast('Gagal membuat file PDF proyek.', 'error');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
   const handleRefresh = () => {
     if (canEdit) {
       void loadAdminWorkspace(activeProjectId, true);
@@ -654,11 +669,13 @@ export function App() {
             activeProjectId={activeProjectId}
             activeProjectTitle={fallbackProject.title}
             isClientPreview={isClientPreview}
+            isExportingPdf={isExportingPdf}
             onSelectProject={handleSelectAdminProject}
             onNewProject={() =>
               setProjectModalState({ open: true, mode: 'create' })
             }
             onCopyClientLink={() => void handleCopyClientLink()}
+            onExportPdf={() => void handleExportPdf()}
             onToggleClientPreview={() =>
               setIsClientPreview((prev) => !prev)
             }
