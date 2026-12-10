@@ -16,13 +16,16 @@ export function MilestonesSection({
   onDelete,
 }: MilestonesSectionProps) {
   return (
-    <section className="lg:col-span-7 bg-white neo-border rounded-3xl p-5 md:p-6 shadow-neo space-y-4">
-      <div className="flex justify-between items-center border-b-2 border-navyDark pb-3">
+    <section className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-neo space-y-4">
+      <div className="flex justify-between items-center border-b border-slate-200 pb-3.5">
         <div>
-          <h3 className="font-cute text-2xl font-bold text-navyDark flex items-center gap-2">
-            📋 Tahapan &amp; Milestone
+          <h3 className="font-cute text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
+              <i className="fa-solid fa-list-check" />
+            </span>
+            Tahapan &amp; Milestone
           </h3>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-500 font-medium mt-0.5">
             Lacak progres per divisi pengerjaan
           </p>
         </div>
@@ -30,7 +33,7 @@ export function MilestonesSection({
           <button
             type="button"
             onClick={onAdd}
-            className="bg-popMint text-navyDark font-bold text-xs px-3 py-2 rounded-xl neo-border shadow-neo-sm hover:brightness-105 flex items-center gap-1.5 cursor-pointer"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
             <i className="fa-solid fa-plus" /> Tambah Tahapan
           </button>
@@ -40,37 +43,47 @@ export function MilestonesSection({
       {/* Stages List Container */}
       <div className="space-y-3">
         {milestones.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-4">
+          <p className="text-xs text-slate-400 text-center py-6">
             Belum ada tahapan proyek.
           </p>
         ) : (
           milestones.map((ms, index) => {
-            let badgeStyle = 'bg-slate-100 text-slate-600';
-            if (ms.status === 'Selesai')
-              badgeStyle = 'bg-popMint text-navyDark';
-            if (ms.status === 'Dalam Proses')
-              badgeStyle = 'bg-popYellow text-navyDark';
+            let badgeStyle =
+              'bg-slate-100 text-slate-600 border border-slate-200';
+            let barColor = 'bg-slate-400';
+            if (ms.status === 'Selesai') {
+              badgeStyle =
+                'bg-emerald-50 text-emerald-700 border border-emerald-200';
+              barColor = 'bg-emerald-500';
+            }
+            if (ms.status === 'Dalam Proses') {
+              badgeStyle =
+                'bg-amber-50 text-amber-800 border border-amber-200';
+              barColor = 'bg-amber-500';
+            }
 
             return (
               <div
                 key={`${ms.title}-${index}`}
-                className="bg-creamBg neo-border-sm p-4 rounded-2xl space-y-2 hover-bounce transition"
+                className="bg-slate-50/70 hover:bg-white border border-slate-200/90 p-4 rounded-2xl space-y-2.5 hover-bounce"
               >
                 <div className="flex justify-between items-start gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl">{ms.icon || '🛠️'}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shrink-0 shadow-xs">
+                      {ms.icon || '🛠️'}
+                    </span>
                     <div>
-                      <h4 className="font-cute font-bold text-base text-navyDark">
+                      <h4 className="font-bold text-sm md:text-base text-slate-900">
                         {ms.title}
                       </h4>
-                      <span className="text-[11px] font-semibold text-slate-500 block">
+                      <span className="text-[11px] font-medium text-slate-500 block">
                         Target: {ms.target}
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <span
-                      className={`font-cute font-bold text-xs px-2.5 py-1 rounded-full neo-border-sm ${badgeStyle}`}
+                      className={`font-semibold text-[11px] px-2.5 py-1 rounded-full ${badgeStyle}`}
                     >
                       {ms.status} ({ms.progress}%)
                     </span>
@@ -79,15 +92,15 @@ export function MilestonesSection({
                         <button
                           type="button"
                           onClick={() => onEdit(index)}
-                          className="text-xs bg-white p-1.5 rounded-lg neo-border-sm hover:bg-popYellow cursor-pointer"
+                          className="text-xs bg-white border border-slate-200 p-1.5 rounded-lg hover:bg-amber-50 hover:border-amber-200 text-slate-600 hover:text-amber-700 cursor-pointer transition"
                           title="Edit Tahapan"
                         >
-                          <i className="fa-solid fa-pen text-navyDark" />
+                          <i className="fa-solid fa-pen" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDelete(index)}
-                          className="text-xs bg-white p-1.5 rounded-lg neo-border-sm hover:bg-popCoral hover:text-white cursor-pointer"
+                          className="text-xs bg-white border border-slate-200 p-1.5 rounded-lg hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 cursor-pointer transition"
                           title="Hapus Tahapan"
                         >
                           <i className="fa-solid fa-trash" />
@@ -96,10 +109,12 @@ export function MilestonesSection({
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 font-medium">{ms.desc}</p>
-                <div className="w-full bg-white neo-border-sm h-3 rounded-full overflow-hidden p-0.5">
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {ms.desc}
+                </p>
+                <div className="w-full bg-slate-200/70 h-2 rounded-full overflow-hidden">
                   <div
-                    className="bg-popPurple h-full rounded-full transition-all duration-500"
+                    className={`${barColor} h-full rounded-full transition-all duration-500`}
                     style={{ width: `${ms.progress}%` }}
                   />
                 </div>

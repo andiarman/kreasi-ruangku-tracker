@@ -36,27 +36,25 @@ export function ProjectHeaderCard({
     milestones.length > 0 ? Math.round(totalProg / milestones.length) : 0;
 
   return (
-    <section className="bg-white neo-border rounded-3xl p-6 shadow-neo relative overflow-hidden">
-      {/* Decorative Vector Elements */}
-      <div className="absolute -top-3 -right-3 w-16 h-16 bg-popPurple neo-border rounded-full flex items-center justify-center text-2xl rotate-12 opacity-80 pointer-events-none">
-        ✨
-      </div>
+    <section className="bg-white border border-slate-200 rounded-3xl p-6 md:p-7 shadow-neo relative overflow-hidden">
+      {/* Subtle Top Accent Bar */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-emerald-500 to-indigo-600" />
 
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-6">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 mb-6">
         <div>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="bg-popMint neo-border-sm text-navyDark font-cute font-bold text-xs px-3 py-1 rounded-full shadow-neo-sm">
+          <div className="flex items-center gap-2 mb-2.5 flex-wrap">
+            <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-xs px-3 py-1 rounded-full">
               {projectType}
             </span>
-            <span className="bg-popBlue/20 text-navyDark font-semibold text-xs px-3 py-1 rounded-full neo-border-sm">
+            <span className="bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs px-3 py-1 rounded-full">
               ID Proyek: {projectCode}
             </span>
           </div>
-          <h2 className="font-cute text-3xl md:text-4xl font-bold text-navyDark mb-1">
+          <h2 className="font-cute text-2xl md:text-3xl font-extrabold text-slate-900 mb-1.5">
             {project.title}
           </h2>
-          <p className="text-slate-600 text-sm flex items-center gap-2 font-medium">
-            <i className="fa-solid fa-location-dot text-popCoral" />{' '}
+          <p className="text-slate-500 text-sm flex items-center gap-2 font-medium">
+            <i className="fa-solid fa-location-dot text-rose-500" />{' '}
             {project.address}
           </p>
         </div>
@@ -67,7 +65,7 @@ export function ProjectHeaderCard({
             <button
               type="button"
               onClick={onEditProject}
-              className="bg-popPurple text-navyDark font-bold text-xs px-4 py-2.5 rounded-xl neo-border shadow-neo-sm hover:brightness-105 flex items-center gap-2 cursor-pointer"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition"
             >
               <i className="fa-solid fa-pen-to-square" /> Edit Info Proyek
             </button>
@@ -77,53 +75,54 @@ export function ProjectHeaderCard({
 
       {/* Date Metadata Badges */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div className="bg-creamBg neo-border-sm p-3 rounded-xl">
-          <span className="text-[11px] font-bold text-slate-500 block uppercase">
+        <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl">
+          <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider mb-0.5">
             Tanggal Mulai
           </span>
-          <span className="font-cute font-bold text-sm text-navyDark">
+          <span className="font-bold text-sm text-slate-800">
             {formatDateNice(project.startDate)}
           </span>
         </div>
-        <div className="bg-creamBg neo-border-sm p-3 rounded-xl">
-          <span className="text-[11px] font-bold text-slate-500 block uppercase">
+        <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl">
+          <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider mb-0.5">
             Target Selesai
           </span>
-          <span className="font-cute font-bold text-sm text-navyDark">
+          <span className="font-bold text-sm text-slate-800">
             {formatDateNice(project.endDate)}
           </span>
         </div>
-        <div className="bg-creamBg neo-border-sm p-3 rounded-xl">
-          <span className="text-[11px] font-bold text-slate-500 block uppercase">
+        <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl">
+          <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider mb-0.5">
             Total Durasi
           </span>
-          <span className="font-cute font-bold text-sm text-navyDark">
+          <span className="font-bold text-sm text-slate-800">
             {durationDays} Hari
           </span>
         </div>
-        <div className="bg-creamBg neo-border-sm p-3 rounded-xl">
-          <span className="text-[11px] font-bold text-slate-500 block uppercase">
+        <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl">
+          <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider mb-0.5">
             Penanggung Jawab
           </span>
-          <span className="font-cute font-bold text-sm text-navyDark">
+          <span className="font-bold text-sm text-slate-800">
             {project.pm}
           </span>
         </div>
       </div>
 
       {/* Overall Progress Bar */}
-      <div className="space-y-2">
-        <div className="flex justify-between items-center font-cute">
-          <span className="font-bold text-lg text-navyDark flex items-center gap-2">
-            <span>⚡ Progres Pengerjaan Keseluruhan:</span>
+      <div className="space-y-2.5">
+        <div className="flex justify-between items-center">
+          <span className="font-bold text-sm md:text-base text-slate-800 flex items-center gap-2">
+            <i className="fa-solid fa-chart-line text-indigo-600" />
+            <span>Progres Pengerjaan Keseluruhan</span>
           </span>
-          <span className="text-2xl font-bold text-popCoral bg-popYellow neo-border-sm px-3 py-0.5 rounded-xl shadow-neo-sm">
+          <span className="text-lg md:text-xl font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-0.5 rounded-xl">
             {avgProg}%
           </span>
         </div>
-        <div className="w-full bg-slate-100 neo-border h-7 rounded-2xl overflow-hidden p-1 relative">
+        <div className="w-full bg-slate-100 border border-slate-200 h-4 rounded-full overflow-hidden p-0.5">
           <div
-            className="bg-gradient-to-r from-popYellow via-popMint to-popBlue h-full rounded-xl neo-border-sm transition-all duration-700 ease-out"
+            className="bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 h-full rounded-full transition-all duration-700 ease-out"
             style={{ width: `${avgProg}%` }}
           />
         </div>
@@ -131,27 +130,27 @@ export function ProjectHeaderCard({
 
       {/* Quick Stats Cards */}
       <div className="grid grid-cols-3 gap-3 mt-6">
-        <div className="bg-popMint/30 neo-border-sm p-3 rounded-2xl text-center">
-          <span className="font-cute text-2xl md:text-3xl font-bold text-emerald-800 block">
+        <div className="bg-emerald-50/70 border border-emerald-200/80 p-3.5 rounded-2xl text-center">
+          <span className="text-2xl md:text-3xl font-extrabold text-emerald-700 block">
             {completedCount}
           </span>
-          <span className="text-[11px] md:text-xs font-bold text-slate-700 uppercase">
+          <span className="text-[11px] md:text-xs font-semibold text-emerald-900/80 uppercase tracking-wide">
             Tahapan Selesai
           </span>
         </div>
-        <div className="bg-popYellow/40 neo-border-sm p-3 rounded-2xl text-center">
-          <span className="font-cute text-2xl md:text-3xl font-bold text-amber-800 block">
+        <div className="bg-amber-50/70 border border-amber-200/80 p-3.5 rounded-2xl text-center">
+          <span className="text-2xl md:text-3xl font-extrabold text-amber-700 block">
             {inProgressCount}
           </span>
-          <span className="text-[11px] md:text-xs font-bold text-slate-700 uppercase">
+          <span className="text-[11px] md:text-xs font-semibold text-amber-900/80 uppercase tracking-wide">
             Sedang Berjalan
           </span>
         </div>
-        <div className="bg-slate-100 neo-border-sm p-3 rounded-2xl text-center">
-          <span className="font-cute text-2xl md:text-3xl font-bold text-slate-600 block">
+        <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl text-center">
+          <span className="text-2xl md:text-3xl font-extrabold text-slate-600 block">
             {pendingCount}
           </span>
-          <span className="text-[11px] md:text-xs font-bold text-slate-700 uppercase">
+          <span className="text-[11px] md:text-xs font-semibold text-slate-500 uppercase tracking-wide">
             Belum Dimulai
           </span>
         </div>

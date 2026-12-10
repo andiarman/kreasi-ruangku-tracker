@@ -1,62 +1,70 @@
 @import "tailwindcss";
 
 @theme {
-  --color-popYellow: #FFDE59;
-  --color-popCoral: #FF6767;
-  --color-popMint: #7EFFC5;
-  --color-popBlue: #54A0FF;
-  --color-popPurple: #C56CF0;
-  --color-navyDark: #1E293B;
-  --color-creamBg: #FAF7F2;
+  --color-popYellow: #F59E0B;
+  --color-popCoral: #E11D48;
+  --color-popMint: #10B981;
+  --color-popBlue: #2563EB;
+  --color-popPurple: #4F46E5;
+  --color-navyDark: #0F172A;
+  --color-creamBg: #F8FAFC;
 
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-cute: "Fredoka", cursive;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-cute: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --shadow-neo: 4px 4px 0px 0px #1E293B;
-  --shadow-neo-lg: 6px 6px 0px 0px #1E293B;
-  --shadow-neo-sm: 2px 2px 0px 0px #1E293B;
-  --shadow-neo-hover: 2px 2px 0px 0px #1E293B;
+  --shadow-neo: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+  --shadow-neo-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-neo-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-neo-hover: 0 6px 16px -2px rgba(15, 23, 42, 0.1);
 }
 
 body {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  background-color: #FAF7F2;
-  color: #1E293B;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #F1F5F9;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .font-cute {
-  font-family: "Fredoka", cursive;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.015em;
 }
 
-/* Custom Neo Border */
+/* Refined Architectural Card Borders */
 .neo-border {
-  border: 3px solid #1E293B;
+  border: 1px solid #E2E8F0;
 }
 
 .neo-border-sm {
-  border: 2px solid #1E293B;
+  border: 1px solid #E2E8F0;
 }
 
-/* Bounce Animation on Hover */
+/* Subtle Professional Elevation on Hover */
 .hover-bounce {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .hover-bounce:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF7F2;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 4px;
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
