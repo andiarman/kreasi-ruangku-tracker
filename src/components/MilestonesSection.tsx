@@ -5,6 +5,7 @@
   TaskListSquareLtr20Regular,
 } from '@fluentui/react-icons';
 import type { Milestone, ViewMode } from '../types';
+import { renderMilestoneIcon } from '../utils/milestoneIcons';
 
 interface MilestonesSectionProps {
   milestones: Milestone[];
@@ -73,8 +74,8 @@ export function MilestonesSection({
               >
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-sm bg-white border border-[#E6DED5] flex items-center justify-center text-lg shrink-0 shadow-xs">
-                      {ms.icon || '🛠️'}
+                    <span className="w-9 h-9 rounded-sm bg-white border border-[#E6DED5] flex items-center justify-center shrink-0 shadow-xs">
+                      {renderMilestoneIcon(ms.icon)}
                     </span>
                     <div>
                       <h4 className="font-bold text-sm md:text-base text-[#2E2D2C]">

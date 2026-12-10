@@ -1,5 +1,9 @@
 ﻿import { useEffect, useState, type FormEvent } from 'react';
 import type { Milestone, MilestoneStatus } from '../../types';
+import {
+  MILESTONE_ICON_OPTIONS,
+  normalizeMilestoneIconId,
+} from '../../utils/milestoneIcons';
 
 interface MilestoneModalProps {
   isOpen: boolean;
@@ -9,7 +13,7 @@ interface MilestoneModalProps {
 }
 
 const emptyMilestone: Milestone = {
-  icon: '',
+  icon: 'ruler',
   title: '',
   status: 'Selesai',
   progress: 0,
@@ -27,7 +31,14 @@ export function MilestoneModal({
 
   useEffect(() => {
     if (isOpen) {
-      setForm(editingMilestone ? { ...editingMilestone } : emptyMilestone);
+      if (editingMilestone) {
+        setForm({
+          ...editingMilestone,
+          icon: normalizeMilestoneIconId(editingMilestone.icon),
+        });
+      } else {
+        setForm(emptyMilestone);
+      }
     }
   }, [isOpen, editingMilestone]);
 
@@ -37,7 +48,7 @@ export function MilestoneModal({
     e.preventDefault();
     onSave({
       ...form,
-      icon: form.icon || '🛠️',
+      icon: form.icon || 'wrench',
       progress: Number(form.progress) || 0,
     });
   };
@@ -59,15 +70,30 @@ export function MilestoneModal({
         </div>
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="font-bold block mb-1">Icon Vektor Emoji</label>
-            <input
-              type="text"
-              required
-              placeholder="misal: 🎨, 📐, 🧱"
-              value={form.icon}
-              onChange={(e) => setForm({ ...form, icon: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
-            />
+            <label className="font-bold block mb-1.5">
+              Pilih Icon Tahapan (Fluent UI)
+            </label>
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 bg-creamBg neo-border-sm p-2 rounded-sm">
+              {MILESTONE_ICON_OPTIONS.map((opt) => {
+                const isSelected = form.icon === opt.id;
+                const IconComp = opt.Icon;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setForm({ ...form, icon: opt.id })}
+                    title={opt.label}
+                    className={`h-9 rounded-sm flex items-center justify-center cursor-pointer transition border ${
+                      isSelected
+                        ? 'bg-[#B8330A] text-white border-[#B8330A] shadow-xs'
+                        : 'bg-white text-[#2E2D2C] border-[#E6DED5] hover:bg-[#F5DFD3] hover:text-[#B8330A]'
+                    }`}
+                  >
+                    <IconComp className="w-5 h-5" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div>
             <label className="font-bold block mb-1">Nama Tahapan</label>
