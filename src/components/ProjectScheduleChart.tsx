@@ -214,12 +214,16 @@ export function ProjectScheduleChart({
       bars.forEach((b, idx) => {
         const w = weights[idx];
         const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+        if (prog <= 0) return;
+
+        // Actual progress for this stage unfolds smoothly from its start
+        // up to its achieved frontier (leftPct + prog% of widthPct)
+        const stageActualSpan = Math.max(0.1, b.widthPct * (prog / 100));
         const ratio = Math.max(
           0,
-          Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
+          Math.min(1, (tPct - b.leftPct) / stageActualSpan)
         );
-        const eased = smoothstep(ratio);
-        actualWeighted += w * Math.min(prog, eased * 100);
+        actualWeighted += w * prog * smoothstep(ratio);
       });
       return 100 - actualWeighted / totalWeight;
     };
