@@ -1,4 +1,13 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
+﻿import {
+  ArrowSync20Regular,
+  CloudArrowUp20Regular,
+  Database20Regular,
+  Eye20Regular,
+  EyeOff20Regular,
+  Key20Regular,
+  Settings20Regular,
+} from '@fluentui/react-icons';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { AdminCredentials, GitHubSyncConfig } from '../../types';
 
 interface AdminSettingsModalProps {
@@ -102,7 +111,8 @@ export function AdminSettingsModal({
       <div className="bg-white neo-border rounded-md p-5 sm:p-6 shadow-neo-lg max-w-md w-full space-y-4 max-h-[90vh] overflow-y-auto my-auto">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold flex items-center gap-2">
-            <span>⚙️</span> Pengaturan Admin
+            <Settings20Regular className="w-5 h-5 text-[#B8330A]" />
+            <span>Pengaturan Admin</span>
           </h3>
           <button
             type="button"
@@ -121,13 +131,13 @@ export function AdminSettingsModal({
               setActiveTab('github');
               setError('');
             }}
-            className={`py-2 rounded-sm transition cursor-pointer ${
+            className={`py-2 rounded-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'github'
                 ? 'bg-popMint neo-border-sm shadow-neo-sm text-navyDark'
                 : 'text-slate-500 hover:text-navyDark'
             }`}
           >
-            <i className="fa-brands fa-github mr-1" /> Database GitHub
+            <Database20Regular className="w-4 h-4" /> Database GitHub
           </button>
           <button
             type="button"
@@ -135,13 +145,13 @@ export function AdminSettingsModal({
               setActiveTab('account');
               setError('');
             }}
-            className={`py-2 rounded-sm transition cursor-pointer ${
+            className={`py-2 rounded-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'account'
                 ? 'bg-popYellow neo-border-sm shadow-neo-sm text-navyDark'
                 : 'text-slate-500 hover:text-navyDark'
             }`}
           >
-            <i className="fa-solid fa-key mr-1" /> Akun Login
+            <Key20Regular className="w-4 h-4" /> Akun Login
           </button>
         </div>
 
@@ -219,9 +229,11 @@ export function AdminSettingsModal({
                   onClick={() => setShowToken((prev) => !prev)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-navyDark cursor-pointer"
                 >
-                  <i
-                    className={`fa-solid ${showToken ? 'fa-eye-slash' : 'fa-eye'}`}
-                  />
+                  {showToken ? (
+                    <EyeOff20Regular className="w-4 h-4" />
+                  ) : (
+                    <Eye20Regular className="w-4 h-4" />
+                  )}
                 </button>
               </div>
               <p className="text-[10px] text-slate-500 mt-1">
@@ -243,9 +255,11 @@ export function AdminSettingsModal({
                 disabled={isSyncing}
                 className="px-4 py-2 bg-popMint font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
               >
-                <i
-                  className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}
-                />
+                {isSyncing ? (
+                  <ArrowSync20Regular className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CloudArrowUp20Regular className="w-4 h-4" />
+                )}
                 {isSyncing ? 'Menyinkronkan...' : 'Simpan & Sinkronkan'}
               </button>
             </div>

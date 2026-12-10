@@ -1,4 +1,12 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import {
+  ArrowRotateCounterclockwise20Regular,
+  Camera20Regular,
+  CameraSwitch20Regular,
+  Checkmark20Regular,
+  Clock20Regular,
+  Grid20Regular,
+} from '@fluentui/react-icons';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildPhotoTimestampLabel,
   renderStampedPhotoFromSource,
@@ -192,26 +200,26 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={() => setShowGrid((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition flex items-center gap-1 ${
               showGrid
                 ? 'bg-popMint text-navyDark'
                 : 'bg-white text-slate-600'
             }`}
             title="Tampilkan/Sembunyikan Grid 3x3"
           >
-            <i className="fa-solid fa-border-all mr-1" /> Grid
+            <Grid20Regular className="w-4 h-4" /> Grid
           </button>
           <button
             type="button"
             onClick={() => setTimestampEnabled((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition flex items-center gap-1 ${
               timestampEnabled
                 ? 'bg-popPurple text-white'
                 : 'bg-white text-slate-600'
             }`}
             title="Aktifkan/Matikan Watermark Logo & Timestamp"
           >
-            <i className="fa-solid fa-stamp mr-1" /> Watermark{' '}
+            <Clock20Regular className="w-4 h-4" /> Watermark{' '}
             {timestampEnabled ? 'ON' : 'OFF'}
           </button>
           <button
@@ -311,14 +319,15 @@ export function CameraCaptureModal({
               onClick={handleRetake}
               className="bg-white hover:bg-popYellow text-navyDark neo-border px-5 py-2.5 rounded-sm font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
             >
-              <i className="fa-solid fa-rotate-left" /> Foto Ulang
+              <ArrowRotateCounterclockwise20Regular className="w-4 h-4" /> Foto
+              Ulang
             </button>
             <button
               type="button"
               onClick={handleUsePhoto}
               className="bg-popMint hover:brightness-95 text-navyDark neo-border px-6 py-2.5 rounded-sm font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
             >
-              <i className="fa-solid fa-check" /> Gunakan Foto Ini
+              <Checkmark20Regular className="w-4 h-4" /> Gunakan Foto Ini
             </button>
           </>
         ) : (
@@ -329,17 +338,17 @@ export function CameraCaptureModal({
               disabled={Boolean(cameraError)}
               className="bg-white hover:bg-popBlue hover:text-white text-navyDark neo-border px-4 py-2.5 rounded-sm font-bold text-xs shadow-neo-sm cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
-              <i className="fa-solid fa-camera-rotate" /> Putar Kamera
+              <CameraSwitch20Regular className="w-4 h-4" /> Putar Kamera
             </button>
 
             <button
               type="button"
               onClick={() => void handleSnap()}
               disabled={!isReady || Boolean(cameraError) || isCapturing}
-              className="w-14 h-14 rounded-md bg-popCoral hover:brightness-105 text-white neo-border shadow-neo flex items-center justify-center text-xl cursor-pointer disabled:opacity-50 active:translate-y-0.5 transition"
+              className="w-14 h-14 rounded-md bg-popCoral hover:brightness-105 text-white neo-border shadow-neo flex items-center justify-center cursor-pointer disabled:opacity-50 active:translate-y-0.5 transition"
               title="Jepret Foto"
             >
-              <i className="fa-solid fa-camera" />
+              <Camera20Regular className="w-6 h-6" />
             </button>
 
             <div className="text-[11px] font-bold text-slate-600 hidden sm:block max-w-[140px]">

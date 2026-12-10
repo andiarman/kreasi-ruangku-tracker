@@ -1,3 +1,4 @@
+import { ArrowBidirectionalLeftRight16Regular } from '@fluentui/react-icons';
 import { useMemo, useState } from 'react';
 import type { Milestone, ProjectInfo } from '../types';
 
@@ -385,7 +386,7 @@ export function ProjectScheduleChart({
 
       {/* Mobile Horizontal Scroll Hint */}
       <p className="sm:hidden text-[11px] font-medium text-[#73706B] flex items-center justify-center gap-1.5 bg-[#F6F4EF] border border-[#E6DED5] py-1 rounded-sm">
-        <i className="fa-solid fa-arrows-left-right text-[#B8330A]" />
+        <ArrowBidirectionalLeftRight16Regular className="w-4 h-4 text-[#B8330A]" />
         Geser grafik ke samping untuk melihat jadwal lengkap
       </p>
 

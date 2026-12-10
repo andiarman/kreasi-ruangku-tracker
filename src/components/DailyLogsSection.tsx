@@ -1,4 +1,13 @@
-﻿import { useState } from 'react';
+﻿import {
+  ArrowDownload16Regular,
+  Calendar16Regular,
+  Camera20Regular,
+  Filter16Regular,
+  Flowchart16Regular,
+  Maximize16Regular,
+  TaskListSquareLtr16Regular,
+} from '@fluentui/react-icons';
+import { useState } from 'react';
 import type { DailyLog, Milestone, ViewMode } from '../types';
 import { formatDateNice } from '../utils/format';
 
@@ -38,9 +47,9 @@ export function DailyLogsSection({
     <section className="lg:col-span-5 bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
       <div className="flex justify-between items-center border-b border-[#E6DED5] pb-3.5">
         <div>
-          <h3 className="font-cute text-2xl font-bold text-[#B8330A] flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-sm bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center text-sm font-sans">
-              <i className="fa-solid fa-camera" />
+          <h3 className="font-cute text-xl sm:text-2xl font-bold text-[#B8330A] flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-sm bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center shrink-0">
+              <Camera20Regular className="w-5 h-5" />
             </span>
             Dokumentasi Harian
           </h3>
@@ -58,7 +67,7 @@ export function DailyLogsSection({
             onClick={onAddLog}
             className="w-full bg-[#B8330A] hover:bg-[#9A2A08] text-white font-semibold text-sm py-2.5 rounded-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer transition"
           >
-            <i className="fa-solid fa-camera" /> + Unggah Dokumentasi Baru
+            <Camera20Regular className="w-4 h-4" /> + Unggah Dokumentasi Baru
           </button>
         </div>
       )}
@@ -66,7 +75,7 @@ export function DailyLogsSection({
       {/* Date & Stage Filter Inputs */}
       <div className="bg-[#F6F4EF] border border-[#E6DED5] p-2 rounded-sm space-y-2">
         <div className="flex items-center gap-2">
-          <i className="fa-solid fa-filter text-[#B8330A] text-xs pl-1.5" />
+          <Filter16Regular className="w-4 h-4 text-[#B8330A] ml-1 shrink-0" />
           <span className="text-xs font-semibold text-[#73706B] shrink-0">
             Tanggal:
           </span>
@@ -91,7 +100,7 @@ export function DailyLogsSection({
         </div>
 
         <div className="flex items-center gap-2">
-          <i className="fa-solid fa-list-check text-[#B8330A] text-xs pl-1.5" />
+          <TaskListSquareLtr16Regular className="w-4 h-4 text-[#B8330A] ml-1 shrink-0" />
           <span className="text-xs font-semibold text-[#73706B] shrink-0">
             Tahapan:
           </span>
@@ -110,11 +119,11 @@ export function DailyLogsSection({
         </div>
       </div>
 
-      {/* Log Feed Container (natural page scroll on mobile, fixed scrollable box on desktop) */}
+      {/* Log Feed Container */}
       <div className="space-y-4 lg:max-h-[600px] lg:overflow-y-auto lg:pr-1">
         {filteredLogs.length === 0 ? (
           <div className="text-center py-8 text-[#73706B] bg-[#F6F4EF] rounded-md border border-[#E6DED5]">
-            <span className="text-3xl block mb-1">📷</span>
+            <Camera20Regular className="w-8 h-8 mx-auto mb-1.5 text-[#B8330A]/60" />
             <p className="text-xs font-semibold">
               Belum ada foto/dokumentasi harian.
             </p>
@@ -126,8 +135,9 @@ export function DailyLogsSection({
               className="bg-[#F6F4EF]/75 border border-[#E6DED5] p-4 rounded-md space-y-2.5 relative"
             >
               <div className="flex justify-between items-center gap-2 border-b border-[#E6DED5] pb-2">
-                <span className="font-semibold text-xs bg-[#F5DFD3] text-[#8F2607] border border-[#E6C7B5] px-2.5 py-0.5 rounded-sm">
-                  📅 {formatDateNice(log.date)}
+                <span className="font-semibold text-xs bg-[#F5DFD3] text-[#8F2607] border border-[#E6C7B5] px-2.5 py-0.5 rounded-sm inline-flex items-center gap-1.5">
+                  <Calendar16Regular className="w-3.5 h-3.5" />
+                  {formatDateNice(log.date)}
                 </span>
                 {mode === 'admin' && (
                   <button
@@ -142,7 +152,7 @@ export function DailyLogsSection({
 
               {log.milestoneTitle && (
                 <div className="inline-flex items-center gap-1.5 bg-white border border-[#E6DED5] text-[#3F3F40] px-2 py-0.5 rounded-sm text-[11px] font-semibold">
-                  <i className="fa-solid fa-diagram-project text-[#B8330A] text-[10px]" />
+                  <Flowchart16Regular className="w-3.5 h-3.5 text-[#B8330A] shrink-0" />
                   <span>{log.milestoneTitle}</span>
                 </div>
               )}
@@ -167,14 +177,15 @@ export function DailyLogsSection({
                       className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-3 py-1.5 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1 backdrop-blur-xs"
                       title="Unduh Foto"
                     >
-                      <i className="fa-solid fa-download text-[#B8330A]" /> Unduh
+                      <ArrowDownload16Regular className="w-3.5 h-3.5 text-[#B8330A]" />{' '}
+                      Unduh
                     </a>
                     <button
                       type="button"
                       onClick={() => onOpenLightbox(log.image!, log.title)}
-                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-2.5 py-1.5 rounded-sm text-xs font-semibold shadow-sm cursor-pointer backdrop-blur-xs"
+                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-2.5 py-1.5 rounded-sm text-xs font-semibold shadow-sm cursor-pointer backdrop-blur-xs flex items-center"
                     >
-                      <i className="fa-solid fa-expand" />
+                      <Maximize16Regular className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>

@@ -1,4 +1,11 @@
-﻿import type { ViewMode } from '../types';
+﻿import {
+  ArrowSync20Regular,
+  CloudArrowUp20Regular,
+  Person20Regular,
+  Settings20Regular,
+  SignOut20Regular,
+} from '@fluentui/react-icons';
+import type { ViewMode } from '../types';
 
 interface HeaderProps {
   mode: ViewMode;
@@ -54,8 +61,8 @@ export function Header({
             className="bg-[#F6F4EF] hover:bg-[#F5DFD3] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
             title="Muat ulang data terbaru dari GitHub"
           >
-            <i
-              className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin text-[#B8330A]' : 'fa-rotate text-[#73706B]'}`}
+            <ArrowSync20Regular
+              className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[#B8330A]' : 'text-[#73706B]'}`}
             />
             <span>{isSyncing ? 'Sinkronisasi...' : 'Refresh'}</span>
           </button>
@@ -74,7 +81,7 @@ export function Header({
                     : 'text-[#73706B] hover:text-[#2E2D2C]'
                 }`}
               >
-                <i className="fa-solid fa-user text-[11px]" /> Mode Klien
+                <Person20Regular className="w-3.5 h-3.5" /> Mode Klien
               </button>
               <button
                 type="button"
@@ -85,8 +92,7 @@ export function Header({
                     : 'text-[#73706B] hover:text-[#2E2D2C]'
                 }`}
               >
-                <i className="fa-solid fa-user-gear text-[11px]" /> Mode
-                Kontraktor (Admin)
+                <Settings20Regular className="w-3.5 h-3.5" /> Mode Kontraktor (Admin)
               </button>
             </div>
           )}
@@ -100,9 +106,11 @@ export function Header({
                 className="bg-[#DD5B2B] hover:bg-[#B8330A] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
                 title="Kirim & update semua perubahan ke website (GitHub)"
               >
-                <i
-                  className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}
-                />
+                {isSyncing ? (
+                  <ArrowSync20Regular className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CloudArrowUp20Regular className="w-4 h-4" />
+                )}
                 <span>{isSyncing ? 'Mengupdate...' : 'Update Website'}</span>
               </button>
               <button
@@ -111,7 +119,7 @@ export function Header({
                 className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
                 title="Pengaturan Database GitHub & Akun Admin"
               >
-                <i className="fa-solid fa-gear text-[#73706B]" /> Pengaturan
+                <Settings20Regular className="w-4 h-4 text-[#73706B]" /> Pengaturan
                 {!hasGitHubToken && (
                   <span className="bg-[#B8330A] text-white text-[10px] px-1.5 py-0.2 rounded-full">
                     !
@@ -124,7 +132,7 @@ export function Header({
                 className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
                 title="Keluar dari Mode Admin"
               >
-                <i className="fa-solid fa-right-from-bracket" /> Logout
+                <SignOut20Regular className="w-4 h-4" /> Logout
               </button>
             </div>
           )}

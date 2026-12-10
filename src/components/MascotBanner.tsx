@@ -1,3 +1,4 @@
+import { ClipboardTaskListLtr20Regular } from '@fluentui/react-icons';
 import { useEffect, useMemo, useState } from 'react';
 import type { DailyLog, Milestone, ProjectInfo } from '../types';
 import { formatDateNice } from '../utils/format';
@@ -190,9 +191,9 @@ export function MascotBanner({
         <button
           type="button"
           onClick={handleNextInsight}
-          className="bg-white hover:bg-[#B8330A] hover:text-white text-[#2E2D2C] border border-[#E6DED5] hover:border-[#B8330A] px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition"
+          className="bg-white hover:bg-[#B8330A] hover:text-white text-[#2E2D2C] border border-[#E6DED5] hover:border-[#B8330A] px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition flex items-center gap-1.5"
         >
-          📋 Detail Lainnya
+          <ClipboardTaskListLtr20Regular className="w-4 h-4" /> Detail Lainnya
         </button>
       )}
     </section>

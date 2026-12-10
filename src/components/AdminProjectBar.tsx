@@ -1,4 +1,14 @@
-﻿import type { ProjectSummary } from '../types';
+﻿import {
+  Add20Regular,
+  ArrowLeft20Regular,
+  ArrowSync20Regular,
+  Delete20Regular,
+  DocumentPdf20Regular,
+  Eye20Regular,
+  FolderOpen20Regular,
+  Link20Regular,
+} from '@fluentui/react-icons';
+import type { ProjectSummary } from '../types';
 
 interface AdminProjectBarProps {
   projects: ProjectSummary[];
@@ -31,8 +41,8 @@ export function AdminProjectBar({
     return (
       <section className="bg-[#F5DFD3]/70 border border-[#E6C7B5] rounded-md px-4 py-3 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-[#2E2D2C] text-center sm:text-left">
-          <span className="w-7 h-7 rounded-sm bg-[#B8330A] text-white flex items-center justify-center text-xs shrink-0">
-            <i className="fa-solid fa-eye" />
+          <span className="w-7 h-7 rounded-sm bg-[#B8330A] text-white flex items-center justify-center shrink-0">
+            <Eye20Regular className="w-4 h-4" />
           </span>
           <span>
             Mode Preview Klien — Menampilkan tampilan klien untuk{' '}
@@ -47,14 +57,14 @@ export function AdminProjectBar({
             onClick={onCopyClientLink}
             className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
-            <i className="fa-solid fa-link text-[#B8330A]" /> Salin Link Klien
+            <Link20Regular className="w-4 h-4 text-[#B8330A]" /> Salin Link Klien
           </button>
           <button
             type="button"
             onClick={onToggleClientPreview}
             className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
-            <i className="fa-solid fa-arrow-left" /> Kembali ke Edit Admin
+            <ArrowLeft20Regular className="w-4 h-4" /> Kembali ke Edit Admin
           </button>
         </div>
       </section>
@@ -65,7 +75,7 @@ export function AdminProjectBar({
     <section className="bg-white border border-[#E6DED5] rounded-md px-4 py-3 shadow-neo flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-grow min-w-0">
         <span className="font-semibold text-xs text-[#73706B] flex items-center gap-1.5 shrink-0">
-          <i className="fa-solid fa-folder-open text-[#B8330A]" /> Kelola
+          <FolderOpen20Regular className="w-4 h-4 text-[#B8330A]" /> Kelola
           Proyek ({projects.length}):
         </span>
         <select
@@ -87,7 +97,7 @@ export function AdminProjectBar({
           onClick={onNewProject}
           className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-3 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition"
         >
-          <i className="fa-solid fa-plus" /> Proyek Baru
+          <Add20Regular className="w-4 h-4" /> Proyek Baru
         </button>
         <button
           type="button"
@@ -95,7 +105,7 @@ export function AdminProjectBar({
           className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
           title="Lihat tampilan proyek ini persis seperti yang dilihat klien"
         >
-          <i className="fa-solid fa-eye" /> Preview Klien
+          <Eye20Regular className="w-4 h-4" /> Preview Klien
         </button>
         <button
           type="button"
@@ -103,7 +113,7 @@ export function AdminProjectBar({
           className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
           title="Salin link khusus proyek ini untuk dibagikan ke klien"
         >
-          <i className="fa-solid fa-link" /> Salin Link
+          <Link20Regular className="w-4 h-4" /> Salin Link
         </button>
         <button
           type="button"
@@ -112,10 +122,12 @@ export function AdminProjectBar({
           className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition disabled:opacity-60"
           title="Unduh arsip proyek menjadi PDF interaktif sebelum dihapus"
         >
-          <i
-            className={`fa-solid ${isExportingPdf ? 'fa-spinner fa-spin text-[#B8330A]' : 'fa-file-pdf text-[#B8330A]'}`}
-          />{' '}
-          {isExportingPdf ? 'Membuat PDF...' : 'Export PDF'}
+          {isExportingPdf ? (
+            <ArrowSync20Regular className="w-4 h-4 animate-spin text-[#B8330A]" />
+          ) : (
+            <DocumentPdf20Regular className="w-4 h-4 text-[#B8330A]" />
+          )}
+          <span>{isExportingPdf ? 'Membuat PDF...' : 'Export PDF'}</span>
         </button>
         {projects.length > 1 && (
           <button
@@ -124,7 +136,7 @@ export function AdminProjectBar({
             className="col-span-2 sm:col-span-1 bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
             title="Hapus proyek yang sedang dipilih"
           >
-            <i className="fa-solid fa-trash" /> Hapus
+            <Delete20Regular className="w-4 h-4" /> Hapus
           </button>
         )}
       </div>

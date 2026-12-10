@@ -1,4 +1,5 @@
-﻿import {
+﻿import { Camera20Regular, FolderOpen20Regular } from '@fluentui/react-icons';
+import {
   useEffect,
   useRef,
   useState,
@@ -195,14 +196,14 @@ export function DailyLogModal({
                   onClick={() => fileInputRef.current?.click()}
                   className="bg-creamBg hover:bg-popYellow text-navyDark neo-border-sm py-2 px-3 rounded-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
-                  <i className="fa-solid fa-folder-open" /> Pilih File
+                  <FolderOpen20Regular className="w-4 h-4" /> Pilih File
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCameraModalOpen(true)}
                   className="bg-popMint hover:brightness-95 text-navyDark neo-border-sm py-2 px-3 rounded-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
-                  <i className="fa-solid fa-camera" /> Mode Kamera
+                  <Camera20Regular className="w-4 h-4" /> Mode Kamera
                 </button>
               </div>
 

@@ -1,4 +1,10 @@
-﻿import type { Milestone, ViewMode } from '../types';
+﻿import {
+  Add16Regular,
+  Delete16Regular,
+  Edit16Regular,
+  TaskListSquareLtr20Regular,
+} from '@fluentui/react-icons';
+import type { Milestone, ViewMode } from '../types';
 
 interface MilestonesSectionProps {
   milestones: Milestone[];
@@ -19,9 +25,9 @@ export function MilestonesSection({
     <section className="lg:col-span-7 bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
       <div className="flex justify-between items-center border-b border-[#E6DED5] pb-3.5">
         <div>
-          <h3 className="font-cute text-2xl font-bold text-[#B8330A] flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-sm bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center text-sm font-sans">
-              <i className="fa-solid fa-list-check" />
+          <h3 className="font-cute text-xl sm:text-2xl font-bold text-[#B8330A] flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-sm bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center shrink-0">
+              <TaskListSquareLtr20Regular className="w-5 h-5" />
             </span>
             Tahapan &amp; Milestone
           </h3>
@@ -33,9 +39,9 @@ export function MilestonesSection({
           <button
             type="button"
             onClick={onAdd}
-            className="bg-[#B8330A] hover:bg-[#9A2A08] text-white font-semibold text-xs px-3.5 py-2 rounded-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+            className="bg-[#B8330A] hover:bg-[#9A2A08] text-white font-semibold text-xs px-3.5 py-2 rounded-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition shrink-0"
           >
-            <i className="fa-solid fa-plus" /> Tambah Tahapan
+            <Add16Regular className="w-4 h-4" /> Tambah Tahapan
           </button>
         )}
       </div>
@@ -86,24 +92,24 @@ export function MilestonesSection({
                       {ms.status} ({ms.progress}%)
                     </span>
                     {mode === 'admin' && (
-                      <>
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onEdit(index)}
-                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
+                          className="bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
                           title="Edit Tahapan"
                         >
-                          <i className="fa-solid fa-pen" />
+                          <Edit16Regular className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDelete(index)}
-                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
+                          className="bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
                           title="Hapus Tahapan"
                         >
-                          <i className="fa-solid fa-trash" />
+                          <Delete16Regular className="w-4 h-4" />
                         </button>
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>

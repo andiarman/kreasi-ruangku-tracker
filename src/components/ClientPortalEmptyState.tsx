@@ -1,4 +1,9 @@
-﻿import { useState, type FormEvent } from 'react';
+﻿import {
+  Clock24Regular,
+  LockClosed24Regular,
+  Search24Regular,
+} from '@fluentui/react-icons';
+import { useState, type FormEvent } from 'react';
 
 interface ClientPortalEmptyStateProps {
   invalidProjectId?: string | null;
@@ -25,8 +30,14 @@ export function ClientPortalEmptyState({
 
   return (
     <section className="bg-white border border-[#E6DED5] rounded-md p-8 md:p-10 shadow-neo text-center max-w-xl mx-auto my-6 space-y-5">
-      <div className="w-20 h-20 bg-[#F5DFD3] border border-[#E6C7B5] rounded-md flex items-center justify-center text-4xl shadow-sm mx-auto">
-        {isLoading ? '⏳' : invalidProjectId ? '🔍' : '🔒'}
+      <div className="w-16 h-16 bg-[#F5DFD3] border border-[#E6C7B5] text-[#B8330A] rounded-md flex items-center justify-center shadow-sm mx-auto">
+        {isLoading ? (
+          <Clock24Regular className="w-8 h-8 animate-pulse" />
+        ) : invalidProjectId ? (
+          <Search24Regular className="w-8 h-8" />
+        ) : (
+          <LockClosed24Regular className="w-8 h-8" />
+        )}
       </div>
 
       {isLoading ? (
@@ -49,7 +60,7 @@ export function ClientPortalEmptyState({
             <p className="text-xs md:text-sm text-[#73706B] font-medium leading-relaxed">
               {invalidProjectId
                 ? `Kode proyek "${invalidProjectId}" tidak ditemukan. Pastikan Anda menggunakan link lengkap dari kontraktor Anda.`
-                : 'Demi privasi antar klien, setiap proyek hanya dapat diakses melalui link khusus atau Kode Proyek yang dibagikan oleh tim Kreasi Ruangku.'}
+                : 'Demi privasi antar klien, setiap proyek hanya dapat diakses melalui link khusus atau Kode Proyek yang dibagikan oleh tim Petative Atelier.'}
             </p>
           </div>
 

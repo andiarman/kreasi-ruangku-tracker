@@ -1,4 +1,10 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
+﻿import {
+  ArrowEnter20Regular,
+  Eye20Regular,
+  EyeOff20Regular,
+  LockClosed20Regular,
+} from '@fluentui/react-icons';
+import { useEffect, useState, type FormEvent } from 'react';
 
 interface AdminLoginModalProps {
   isOpen: boolean;
@@ -42,7 +48,8 @@ export function AdminLoginModal({
       <div className="bg-white neo-border rounded-md p-5 sm:p-6 shadow-neo-lg max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto my-auto">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold flex items-center gap-2">
-            <span>🔐</span> Login Kontraktor (Admin)
+            <LockClosed20Regular className="w-5 h-5 text-[#B8330A]" />
+            <span>Login Kontraktor (Admin)</span>
           </h3>
           <button
             type="button"
@@ -109,9 +116,11 @@ export function AdminLoginModal({
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-navyDark cursor-pointer"
                 title={showPassword ? 'Sembunyikan' : 'Tampilkan'}
               >
-                <i
-                  className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}
-                />
+                {showPassword ? (
+                  <EyeOff20Regular className="w-4 h-4" />
+                ) : (
+                  <Eye20Regular className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
@@ -128,7 +137,7 @@ export function AdminLoginModal({
               type="submit"
               className="px-4 py-2 bg-popCoral text-white font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer flex items-center gap-1.5"
             >
-              <i className="fa-solid fa-right-to-bracket" /> Masuk Admin
+              <ArrowEnter20Regular className="w-4 h-4" /> Masuk Admin
             </button>
           </div>
         </form>

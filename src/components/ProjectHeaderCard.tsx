@@ -1,4 +1,9 @@
-﻿import type { Milestone, ProjectInfo, ViewMode } from '../types';
+﻿import {
+  DataTrending20Regular,
+  Edit16Regular,
+  Location16Regular,
+} from '@fluentui/react-icons';
+import type { Milestone, ProjectInfo, ViewMode } from '../types';
 import { calculateDurationDays, formatDateNice } from '../utils/format';
 
 interface ProjectHeaderCardProps {
@@ -36,11 +41,11 @@ export function ProjectHeaderCard({
     milestones.length > 0 ? Math.round(totalProg / milestones.length) : 0;
 
   return (
-    <section className="bg-white border border-[#E6DED5] rounded-md p-6 md:p-7 shadow-neo relative overflow-hidden">
+    <section className="bg-white border border-[#E6DED5] rounded-md p-5 sm:p-6 md:p-7 shadow-neo relative overflow-hidden">
       {/* Top Terracotta Accent Line */}
       <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#B8330A] via-[#DD5B2B] to-[#F5DFD3]" />
 
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 mb-6">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-2.5 flex-wrap">
             <span className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] font-semibold text-xs px-3 py-1 rounded-sm">
@@ -53,9 +58,9 @@ export function ProjectHeaderCard({
           <h2 className="font-cute text-2xl sm:text-3xl md:text-4xl font-bold text-[#B8330A] mb-1.5">
             {project.title}
           </h2>
-          <p className="text-[#73706B] text-xs sm:text-sm flex items-center gap-2 font-medium">
-            <i className="fa-solid fa-location-dot text-[#DD5B2B]" />{' '}
-            {project.address}
+          <p className="text-[#73706B] text-xs sm:text-sm flex items-center gap-1.5 font-medium">
+            <Location16Regular className="w-4 h-4 text-[#DD5B2B] shrink-0" />
+            <span>{project.address}</span>
           </p>
         </div>
 
@@ -67,7 +72,7 @@ export function ProjectHeaderCard({
               onClick={onEditProject}
               className="w-full lg:w-auto justify-center bg-[#3F3F40] hover:bg-[#2E2D2C] text-white font-semibold text-xs px-4 py-2.5 rounded-sm shadow-sm flex items-center gap-2 cursor-pointer transition"
             >
-              <i className="fa-solid fa-pen-to-square" /> Edit Info Proyek
+              <Edit16Regular className="w-4 h-4" /> Edit Info Proyek
             </button>
           </div>
         )}
@@ -113,7 +118,7 @@ export function ProjectHeaderCard({
       <div className="space-y-2.5">
         <div className="flex justify-between items-center">
           <span className="font-bold text-sm md:text-base text-[#2E2D2C] flex items-center gap-2">
-            <i className="fa-solid fa-chart-line text-[#B8330A]" />
+            <DataTrending20Regular className="w-5 h-5 text-[#B8330A]" />
             <span>Progres Pengerjaan Keseluruhan</span>
           </span>
           <span className="font-cute text-xl md:text-2xl font-bold text-[#B8330A] bg-[#F5DFD3] border border-[#E6C7B5] px-3.5 py-0.5 rounded-sm">
