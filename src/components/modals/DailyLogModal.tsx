@@ -36,8 +36,8 @@ export function DailyLogModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      onShowToast('Ukuran foto terlalu besar! Maksimal 2MB.', 'error');
+    if (file.size > 10 * 1024 * 1024) {
+      onShowToast('Ukuran foto terlalu besar! Maksimal 10MB.', 'error');
       e.target.value = '';
       return;
     }
@@ -129,7 +129,7 @@ export function DailyLogModal({
               className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
             />
             <p className="text-[10px] text-slate-500 mt-1">
-              *Format JPG/PNG, maks 2MB untuk LocalStorage.
+              *Format JPG/PNG, maks 10MB.
             </p>
           </div>
           {image && (
