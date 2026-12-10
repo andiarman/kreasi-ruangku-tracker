@@ -5,22 +5,30 @@
     "type": "🔨 Renovasi Total & Interior",
     "title": "Kejari",
     "pm": "Ir. Budi Sailhamilhamntoso",
-    "updatedAt": "2026-12-10T11:06:26.607Z"
+    "updatedAt": "2026-12-10T18:55:41.3382657+08:00"
   },
   {
-    "id": "kr-2026-qpf2",
-    "code": "#KR-2026-QPF2",
-    "type": "babi",
-    "title": "babi",
-    "pm": "babi",
-    "updatedAt": "2026-12-10T10:59:55.618Z"
+    "id": "kr-2026-11",
+    "code": "#KR-2026-11",
+    "type": "🔨 Renovasi Total & Interior",
+    "title": "Renovasi Rumah Minimalis - Bpk. Hendra",
+    "pm": "Ir. Budi Santoso",
+    "updatedAt": "2026-12-10T23:14:00.0000000+08:00"
   },
   {
-    "id": "kr-2026-k2tc",
-    "code": "#KR-2026-K2TC",
-    "type": "123",
-    "title": "123",
-    "pm": "123",
-    "updatedAt": "2026-12-10T11:00:07.570Z"
+    "id": "kr-2026-12",
+    "code": "#KR-2026-12",
+    "type": "🛋️ Interior & Custom Furniture",
+    "title": "Interior Ruang Tamu & Dapur - Ibu Nadia",
+    "pm": "Ar. Rina Wijaya",
+    "updatedAt": "2026-12-10T23:14:00.0000000+08:00"
+  },
+  {
+    "id": "kr-2026-13",
+    "code": "#KR-2026-13",
+    "type": "🏢 Design & Build Komersial",
+    "title": "Desain & Build Kantor Studio - PT Karya Mandiri",
+    "pm": "Ir. Dimas Pratama",
+    "updatedAt": "2026-12-10T23:14:00.0000000+08:00"
   }
 ]

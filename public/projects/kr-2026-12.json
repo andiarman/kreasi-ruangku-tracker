@@ -1,0 +1,70 @@
+{
+  "id": "kr-2026-12",
+  "code": "#KR-2026-12",
+  "type": "🛋️ Interior & Custom Furniture",
+  "project": {
+    "title": "Interior Ruang Tamu & Dapur - Ibu Nadia",
+    "address": "Cluster Taman Asri Blok C3, BSD City, Tangerang Selatan",
+    "startDate": "2026-03-01",
+    "endDate": "2026-04-30",
+    "pm": "Ar. Rina Wijaya"
+  },
+  "milestones": [
+    {
+      "icon": "📐",
+      "title": "1. Konsep Moodboard & Pengukuran",
+      "status": "Selesai",
+      "progress": 100,
+      "target": "01 Mar - 07 Mar",
+      "desc": "Pemilihan palet warna warm earth-tone, HPL Taco, dan ukuran detail kabinet."
+    },
+    {
+      "icon": "🧱",
+      "title": "2. Backdrop TV & Plafon Gypsum",
+      "status": "Selesai",
+      "progress": 100,
+      "target": "08 Mar - 20 Mar",
+      "desc": "Pemasangan rangka hollow, drop ceiling indirect LED, dan panel kisi-kisi kayu."
+    },
+    {
+      "icon": "🎨",
+      "title": "3. Pengecatan & Lantai Vinyl SPC",
+      "status": "Dalam Proses",
+      "progress": 60,
+      "target": "21 Mar - 05 Apr",
+      "desc": "Aplikasi cat matte warm alabaster serta pemasangan lantai vinyl oak motif alami."
+    },
+    {
+      "icon": "🛋️",
+      "title": "4. Instalasi Kitchen Set & Furniture",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "06 Apr - 22 Apr",
+      "desc": "Pemasangan kabinet dapur top table granit, island table, dan sofa ruang tamu."
+    },
+    {
+      "icon": "✨",
+      "title": "5. Styling & Serah Terima",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "23 Apr - 30 Apr",
+      "desc": "Pemasangan gorden, lampu gantung, dekorasi akhir, dan inspeksi bersama klien."
+    }
+  ],
+  "logs": [
+    {
+      "id": "log-12-1",
+      "date": "2026-03-14",
+      "title": "Pemasangan Rangka Plafon & Pencahayaan",
+      "desc": "Drop ceiling ruang tamu sudah terpasang rapi lengkap dengan jalur LED strip warm white.",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "log-12-2",
+      "date": "2026-03-24",
+      "title": "Finishing Dinding & Uji Warna Cat",
+      "desc": "Lapisan cat dasar dan warna utama telah diaplikasikan pada area ruang keluarga dan ruang makan.",
+      "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80"
+    }
+  ]
+}

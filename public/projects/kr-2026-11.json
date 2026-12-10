@@ -1,0 +1,85 @@
+{
+  "id": "kr-2026-11",
+  "code": "#KR-2026-11",
+  "type": "🔨 Renovasi Total & Interior",
+  "project": {
+    "title": "Renovasi Rumah Minimalis - Bpk. Hendra",
+    "address": "Jl. Melati Indah No. 45, Kebayoran Baru, Jakarta Selatan",
+    "startDate": "2026-02-01",
+    "endDate": "2026-05-15",
+    "pm": "Ir. Budi Santoso"
+  },
+  "milestones": [
+    {
+      "icon": "📐",
+      "title": "1. Perencanaan, Desain & Survey",
+      "status": "Selesai",
+      "progress": 100,
+      "target": "01 Feb - 10 Feb",
+      "desc": "Pengukuran lokasi, layout 3D interior, persetujuan material & cetak biru."
+    },
+    {
+      "icon": "🔨",
+      "title": "2. Pembongkaran & Pembersihan Struktur",
+      "status": "Selesai",
+      "progress": 100,
+      "target": "11 Feb - 20 Feb",
+      "desc": "Pembongkaran sekat lama, keramik kusam, dan pembersihan puing bangunan."
+    },
+    {
+      "icon": "🧱",
+      "title": "3. Pekerjaan Struktur & Pasang Dinding",
+      "status": "Selesai",
+      "progress": 100,
+      "target": "21 Feb - 15 Mar",
+      "desc": "Peninggian plafon, peninggian lantai area dapur, dan pasang hebel baru."
+    },
+    {
+      "icon": "⚡",
+      "title": "4. Instalasi Listrik, Pipa & AC",
+      "status": "Dalam Proses",
+      "progress": 75,
+      "target": "16 Mar - 05 Apr",
+      "desc": "Jalur kabel baru, titik lampu downlight, dan sistem perpipaan air bersih/kotor."
+    },
+    {
+      "icon": "🎨",
+      "title": "5. Finishing, Pengecatan & Keramik",
+      "status": "Dalam Proses",
+      "progress": 30,
+      "target": "06 Apr - 25 Apr",
+      "desc": "Plamir dinding, pasang keramik granite 60x60, dan cat dinding interior."
+    },
+    {
+      "icon": "🛋️",
+      "title": "6. Pemasangan Interior & Custom Furniture",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "26 Apr - 15 Mei",
+      "desc": "Pemasangan Kitchen Set, Wardrobe kamar utama, & lampu gantung hias."
+    }
+  ],
+  "logs": [
+    {
+      "id": "log-11-1",
+      "date": "2026-02-08",
+      "title": "Finalisasi Gambar Kerja & Survey Lapangan",
+      "desc": "Pengecekan ulang elevasi lantai, titik kolom eksisting, dan penandaan jalur dinding baru bersama tim arsitek.",
+      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "log-11-2",
+      "date": "2026-02-26",
+      "title": "Pekerjaan Struktur Rangka & Pengecoran",
+      "desc": "Pemasangan besi tulangan kolom praktis dan pengecoran balok lantai 2 berjalan sesuai jadwal.",
+      "image": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "log-11-3",
+      "date": "2026-03-18",
+      "title": "Plester Dinding & Persiapan Jalur MEP",
+      "desc": "Tim tukang menyelesaikan acian dinding area ruang keluarga serta penarikan pipa conduit kabel downlight.",
+      "image": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80"
+    }
+  ]
+}
