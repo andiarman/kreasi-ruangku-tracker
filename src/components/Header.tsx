@@ -28,15 +28,17 @@ export function Header({
       <div className="bg-white border border-[#E6DED5] px-4 py-3.5 md:px-6 md:py-4 rounded-2xl shadow-neo flex flex-col md:flex-row justify-between items-center gap-4">
         {/* Logo & Brand */}
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 bg-[#B8330A] text-white rounded-xl flex items-center justify-center text-xl shadow-sm">
-            🏠
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}logo-petative.png`}
+            alt="Petative Atelier"
+            className="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0"
+          />
           <div>
-            <h1 className="font-cute text-xl md:text-2xl font-bold tracking-tight text-[#B8330A]">
-              KREASI RUANGKU
+            <h1 className="font-sans text-lg md:text-xl font-bold tracking-[0.04em] text-[#1E1E1E] leading-tight uppercase">
+              PETATIVE ATELIER
             </h1>
-            <p className="text-xs font-medium text-[#73706B]">
-              Interior &amp; Home Renovation Studio
+            <p className="font-sans text-xs font-medium tracking-[0.01em] text-[#57544F] text-center md:text-left">
+              Architecture &amp; Interior
             </p>
           </div>
         </div>

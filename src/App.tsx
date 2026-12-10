@@ -705,10 +705,10 @@ export function App() {
         )}
       </main>
 
-      <footer className="max-w-6xl mx-auto w-full mt-8 text-center text-xs text-slate-500 font-medium pb-4">
+      <footer className="max-w-6xl mx-auto w-full mt-8 text-center text-xs text-[#73706B] font-medium pb-4">
         <p>
-          &copy; 2026 Studio Kreasi Ruangku &bull; Cute Vector Project Tracker
-          Dashboard
+          &copy; 2026 Petative Atelier &bull; Architecture &amp; Interior
+          Project Tracker
         </p>
       </footer>
 
