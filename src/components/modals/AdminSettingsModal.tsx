@@ -1,19 +1,35 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { AdminCredentials } from '../../types';
+import type { AdminCredentials, GitHubSyncConfig } from '../../types';
 
 interface AdminSettingsModalProps {
   isOpen: boolean;
   currentCreds: AdminCredentials;
+  githubConfig: GitHubSyncConfig;
+  isSyncing: boolean;
   onClose: () => void;
   onSaveCredentials: (nextCreds: AdminCredentials) => void;
+  onSaveGitHubConfig: (nextConfig: GitHubSyncConfig, syncNow: boolean) => void;
 }
 
 export function AdminSettingsModal({
   isOpen,
   currentCreds,
+  githubConfig,
+  isSyncing,
   onClose,
   onSaveCredentials,
+  onSaveGitHubConfig,
 }: AdminSettingsModalProps) {
+  const [activeTab, setActiveTab] = useState<'github' | 'account'>('github');
+
+  // GitHub Sync State
+  const [owner, setOwner] = useState('');
+  const [repo, setRepo] = useState('');
+  const [branch, setBranch] = useState('');
+  const [token, setToken] = useState('');
+  const [showToken, setShowToken] = useState(false);
+
+  // Account State
   const [currentPassword, setCurrentPassword] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -22,17 +38,36 @@ export function AdminSettingsModal({
 
   useEffect(() => {
     if (isOpen) {
+      setOwner(githubConfig.owner);
+      setRepo(githubConfig.repo);
+      setBranch(githubConfig.branch);
+      setToken(githubConfig.token);
+      setShowToken(false);
+
       setCurrentPassword('');
       setNewUsername(currentCreds.username);
       setNewPassword('');
       setConfirmPassword('');
       setError('');
     }
-  }, [isOpen, currentCreds.username]);
+  }, [isOpen, currentCreds.username, githubConfig]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSaveGitHub = (e: FormEvent, syncNow: boolean) => {
+    e.preventDefault();
+    onSaveGitHubConfig(
+      {
+        owner: owner.trim(),
+        repo: repo.trim(),
+        branch: branch.trim() || 'main',
+        token: token.trim(),
+      },
+      syncNow
+    );
+  };
+
+  const handleSaveAccount = (e: FormEvent) => {
     e.preventDefault();
 
     if (currentPassword !== currentCreds.password) {
@@ -67,7 +102,7 @@ export function AdminSettingsModal({
       <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-md w-full space-y-4">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold flex items-center gap-2">
-            <span>⚙️</span> Pengaturan Akun Admin
+            <span>⚙️</span> Pengaturan Admin
           </h3>
           <button
             type="button"
@@ -78,96 +113,237 @@ export function AdminSettingsModal({
           </button>
         </div>
 
-        <p className="text-xs text-slate-600 font-medium">
-          Ubah username atau password admin untuk mengamankan akses edit
-          dashboard.
-        </p>
+        {/* Tabs */}
+        <div className="grid grid-cols-2 gap-2 bg-creamBg p-1.5 rounded-xl neo-border-sm text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('github');
+              setError('');
+            }}
+            className={`py-2 rounded-lg transition cursor-pointer ${
+              activeTab === 'github'
+                ? 'bg-popMint neo-border-sm shadow-neo-sm text-navyDark'
+                : 'text-slate-500 hover:text-navyDark'
+            }`}
+          >
+            <i className="fa-brands fa-github mr-1" /> Database GitHub
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('account');
+              setError('');
+            }}
+            className={`py-2 rounded-lg transition cursor-pointer ${
+              activeTab === 'account'
+                ? 'bg-popYellow neo-border-sm shadow-neo-sm text-navyDark'
+                : 'text-slate-500 hover:text-navyDark'
+            }`}
+          >
+            <i className="fa-solid fa-key mr-1" /> Akun Login
+          </button>
+        </div>
 
-        {error && (
-          <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-xl p-2.5 text-xs font-bold">
-            ❌ {error}
-          </div>
+        {activeTab === 'github' ? (
+          <form
+            onSubmit={(e) => handleSaveGitHub(e, true)}
+            className="space-y-3 text-xs"
+          >
+            <div className="bg-popBlue/15 neo-border-sm rounded-xl p-2.5 text-[11px] text-navyDark font-medium space-y-1">
+              <p>
+                Setiap perubahan Admin akan otomatis di-commit ke{' '}
+                <code className="bg-white px-1 rounded font-bold">
+                  public/data.json
+                </code>{' '}
+                di repo GitHub Anda sehingga langsung tampil untuk semua klien.
+              </p>
+              <a
+                href="https://github.com/settings/tokens/new?scopes=repo&description=KreasiRuangkuTracker"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block font-bold text-blue-700 underline hover:text-blue-900"
+              >
+                🔑 Buat GitHub Token (pilih scope &ldquo;repo&rdquo;) &rarr;
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="font-bold block mb-1">Owner GitHub</label>
+                <input
+                  type="text"
+                  required
+                  value={owner}
+                  onChange={(e) => setOwner(e.target.value)}
+                  className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="font-bold block mb-1">Nama Repo</label>
+                <input
+                  type="text"
+                  required
+                  value={repo}
+                  onChange={(e) => setRepo(e.target.value)}
+                  className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="font-bold block mb-1">Branch</label>
+              <input
+                type="text"
+                required
+                value={branch}
+                onChange={(e) => setBranch(e.target.value)}
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="font-bold block mb-1">
+                GitHub Personal Access Token (PAT)
+              </label>
+              <div className="relative">
+                <input
+                  type={showToken ? 'text' : 'password'}
+                  placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  className="w-full bg-creamBg neo-border-sm p-2 pr-9 rounded-xl font-semibold focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-navyDark cursor-pointer"
+                >
+                  <i
+                    className={`fa-solid ${showToken ? 'fa-eye-slash' : 'fa-eye'}`}
+                  />
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-500 mt-1">
+                *Token disimpan aman di browser Admin Anda saja, tidak di-push ke
+                repo.
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSyncing}
+                className="px-4 py-2 bg-popMint font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+              >
+                <i
+                  className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}
+                />
+                {isSyncing ? 'Menyinkronkan...' : 'Simpan & Sinkronkan'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleSaveAccount} className="space-y-3 text-xs">
+            <p className="text-xs text-slate-600 font-medium">
+              Ubah username atau password admin untuk mengamankan akses edit
+              dashboard.
+            </p>
+
+            {error && (
+              <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-xl p-2.5 text-xs font-bold">
+                ❌ {error}
+              </div>
+            )}
+
+            <div>
+              <label className="font-bold block mb-1">Password Saat Ini</label>
+              <input
+                type="password"
+                required
+                placeholder="Konfirmasi password saat ini"
+                value={currentPassword}
+                onChange={(e) => {
+                  setCurrentPassword(e.target.value);
+                  setError('');
+                }}
+                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="font-bold block mb-1">
+                Username Admin Baru
+              </label>
+              <input
+                type="text"
+                required
+                value={newUsername}
+                onChange={(e) => {
+                  setNewUsername(e.target.value);
+                  setError('');
+                }}
+                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label className="font-bold block mb-1">
+                  Password Baru (Opsional)
+                </label>
+                <input
+                  type="password"
+                  placeholder="Kosongkan jika tetap"
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    setError('');
+                  }}
+                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="font-bold block mb-1">
+                  Konfirmasi Password
+                </label>
+                <input
+                  type="password"
+                  placeholder="Ulangi password baru"
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setError('');
+                  }}
+                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-popYellow font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
+              >
+                Simpan Akun
+              </button>
+            </div>
+          </form>
         )}
-
-        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-          <div>
-            <label className="font-bold block mb-1">Password Saat Ini</label>
-            <input
-              type="password"
-              required
-              placeholder="Konfirmasi password saat ini"
-              value={currentPassword}
-              onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                setError('');
-              }}
-              className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="font-bold block mb-1">Username Admin Baru</label>
-            <input
-              type="text"
-              required
-              value={newUsername}
-              onChange={(e) => {
-                setNewUsername(e.target.value);
-                setError('');
-              }}
-              className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label className="font-bold block mb-1">
-                Password Baru (Opsional)
-              </label>
-              <input
-                type="password"
-                placeholder="Kosongkan jika tetap"
-                value={newPassword}
-                onChange={(e) => {
-                  setNewPassword(e.target.value);
-                  setError('');
-                }}
-                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="font-bold block mb-1">
-                Konfirmasi Password
-              </label>
-              <input
-                type="password"
-                placeholder="Ulangi password baru"
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value);
-                  setError('');
-                }}
-                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-popMint font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
-            >
-              Simpan Pengaturan
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );

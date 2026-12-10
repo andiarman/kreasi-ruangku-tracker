@@ -1,10 +1,24 @@
-import type { AdminCredentials, DailyLog, Milestone, ProjectInfo } from '../types';
+import type {
+  AdminCredentials,
+  DailyLog,
+  GitHubSyncConfig,
+  Milestone,
+  ProjectInfo,
+} from '../types';
 
 export const STORAGE_KEY_PROJECT = 'kresi_project_data';
 export const STORAGE_KEY_MILESTONES = 'kreasi_milestones_data';
 export const STORAGE_KEY_LOGS = 'kreasi_daily_logs';
 export const STORAGE_KEY_ADMIN_CREDS = 'kreasi_admin_creds';
 export const STORAGE_KEY_ADMIN_SESSION = 'kreasi_admin_session';
+export const STORAGE_KEY_GITHUB_SYNC = 'kreasi_github_sync';
+
+export const DEFAULT_GITHUB_SYNC: GitHubSyncConfig = {
+  owner: 'andiarman',
+  repo: 'kreasi-ruangku-tracker',
+  branch: 'main',
+  token: '',
+};
 
 export const DEFAULT_ADMIN_CREDS: AdminCredentials = {
   username: 'admin',

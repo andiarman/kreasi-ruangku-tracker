@@ -3,7 +3,10 @@ import type { ViewMode } from '../types';
 interface HeaderProps {
   mode: ViewMode;
   isAdminLoggedIn: boolean;
+  isSyncing: boolean;
+  hasGitHubToken: boolean;
   onModeChange: (mode: ViewMode) => void;
+  onRefreshData: () => void;
   onOpenSettings: () => void;
   onLogout: () => void;
 }
@@ -11,7 +14,10 @@ interface HeaderProps {
 export function Header({
   mode,
   isAdminLoggedIn,
+  isSyncing,
+  hasGitHubToken,
   onModeChange,
+  onRefreshData,
   onOpenSettings,
   onLogout,
 }: HeaderProps) {
@@ -33,8 +39,23 @@ export function Header({
           </div>
         </div>
 
-        {/* Mode Switcher (Admin / Client) + Admin Controls */}
+        {/* Mode Switcher (Admin / Client) + Sync & Admin Controls */}
         <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onRefreshData}
+            disabled={isSyncing}
+            className="bg-white hover:bg-popBlue hover:text-white text-navyDark neo-border px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
+            title="Muat ulang data terbaru dari GitHub"
+          >
+            <i
+              className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-rotate'}`}
+            />
+            <span className="hidden sm:inline">
+              {isSyncing ? 'Sinkronisasi...' : 'Refresh'}
+            </span>
+          </button>
+
           <div className="flex items-center gap-2 bg-white neo-border p-1.5 rounded-xl shadow-neo-sm">
             <span className="text-xs font-bold px-2 text-slate-600 hidden sm:inline">
               Mode Tampilan:
@@ -73,10 +94,19 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="bg-white hover:bg-popPurple hover:text-white text-navyDark neo-border px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
-                title="Pengaturan Akun Admin"
+                className={`neo-border px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition ${
+                  hasGitHubToken
+                    ? 'bg-popMint text-navyDark hover:brightness-95'
+                    : 'bg-white text-navyDark hover:bg-popPurple hover:text-white'
+                }`}
+                title="Pengaturan Database GitHub & Akun Admin"
               >
                 <i className="fa-solid fa-gear" /> Pengaturan
+                {!hasGitHubToken && (
+                  <span className="bg-popCoral text-white text-[10px] px-1.5 py-0.2 rounded-full">
+                    !
+                  </span>
+                )}
               </button>
               <button
                 type="button"

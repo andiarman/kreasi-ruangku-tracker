@@ -39,3 +39,16 @@ export interface AdminCredentials {
   username: string;
   password: string;
 }
+
+export interface GitHubSyncConfig {
+  owner: string;
+  repo: string;
+  branch: string;
+  token: string;
+}
+
+export interface DatabasePayload {
+  project: ProjectInfo;
+  milestones: Milestone[];
+  logs: DailyLog[];
+}

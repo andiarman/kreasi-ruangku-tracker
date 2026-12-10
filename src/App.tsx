@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClientReactionBar } from './components/ClientReactionBar';
 import { DailyLogsSection } from './components/DailyLogsSection';
 import { Header } from './components/Header';
@@ -14,6 +14,7 @@ import { MilestoneModal } from './components/modals/MilestoneModal';
 import { ProjectModal } from './components/modals/ProjectModal';
 import {
   DEFAULT_ADMIN_CREDS,
+  DEFAULT_GITHUB_SYNC,
   DEFAULT_LOGS,
   DEFAULT_MILESTONES,
   DEFAULT_PROJECT,
@@ -21,14 +22,21 @@ import {
   MASCOT_QUOTES,
   STORAGE_KEY_ADMIN_CREDS,
   STORAGE_KEY_ADMIN_SESSION,
+  STORAGE_KEY_GITHUB_SYNC,
   STORAGE_KEY_LOGS,
   STORAGE_KEY_MILESTONES,
   STORAGE_KEY_PROJECT,
 } from './data/defaultData';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import {
+  fetchDatabaseFromGitHub,
+  saveDatabaseToGitHub,
+} from './services/githubDb';
 import type {
   AdminCredentials,
   DailyLog,
+  DatabasePayload,
+  GitHubSyncConfig,
   Milestone,
   ProjectInfo,
   ToastState,
@@ -40,6 +48,10 @@ export function App() {
   const [adminCreds, setAdminCreds] = useLocalStorage<AdminCredentials>(
     STORAGE_KEY_ADMIN_CREDS,
     DEFAULT_ADMIN_CREDS
+  );
+  const [githubConfig, setGithubConfig] = useLocalStorage<GitHubSyncConfig>(
+    STORAGE_KEY_GITHUB_SYNC,
+    DEFAULT_GITHUB_SYNC
   );
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     try {
@@ -65,6 +77,7 @@ export function App() {
     DEFAULT_LOGS
   );
 
+  const [isSyncing, setIsSyncing] = useState(false);
   const [mascotMessage, setMascotMessage] = useState(INITIAL_MASCOT_MESSAGE);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -93,8 +106,67 @@ export function App() {
     setToast({ visible: true, message, type });
     toastTimerRef.current = window.setTimeout(() => {
       setToast((prev) => ({ ...prev, visible: false }));
-    }, 3000);
+    }, 3500);
   }, []);
+
+  const loadFromGitHub = useCallback(
+    async (notify = false) => {
+      setIsSyncing(true);
+      const remoteData = await fetchDatabaseFromGitHub(githubConfig);
+      setIsSyncing(false);
+
+      if (remoteData) {
+        setProject(remoteData.project);
+        setMilestones(remoteData.milestones);
+        setLogs(remoteData.logs);
+        if (notify) {
+          showToast('Data terbaru berhasil dimuat dari GitHub!', 'success');
+        }
+      } else if (notify) {
+        showToast('Gagal memuat dari GitHub. Menampilkan data lokal.', 'info');
+      }
+    },
+    [githubConfig, setLogs, setMilestones, setProject, showToast]
+  );
+
+  useEffect(() => {
+    void loadFromGitHub(false);
+    // Only fetch once on initial mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const syncToGitHub = useCallback(
+    async (
+      payload: DatabasePayload,
+      commitMessage: string,
+      localSuccessMsg: string,
+      configOverride?: GitHubSyncConfig
+    ) => {
+      const activeConfig = configOverride ?? githubConfig;
+      if (!activeConfig.token) {
+        showToast(
+          `${localSuccessMsg} (Atur GitHub Token di Pengaturan agar tersinkron ke website)`,
+          'info'
+        );
+        return;
+      }
+
+      setIsSyncing(true);
+      const result = await saveDatabaseToGitHub(
+        activeConfig,
+        payload,
+        commitMessage
+      );
+      setIsSyncing(false);
+
+      if (result.ok) {
+        showToast(`${localSuccessMsg} & tersinkron ke GitHub!`, 'success');
+      } else {
+        showToast(`Tersimpan lokal, tapi gagal sync GitHub: ${result.error}`, 'error');
+      }
+    },
+    [githubConfig, showToast]
+  );
 
   const canEdit = mode === 'admin' && isAdminLoggedIn;
 
@@ -124,7 +196,14 @@ export function App() {
       }
       setIsLoginModalOpen(false);
       setMode('admin');
-      showToast('Login berhasil! Akses edit admin aktif.', 'success');
+      if (!githubConfig.token) {
+        showToast(
+          'Login berhasil! Buka Pengaturan untuk menghubungkan GitHub Token.',
+          'info'
+        );
+      } else {
+        showToast('Login berhasil! Akses edit admin aktif.', 'success');
+      }
       return true;
     }
     return false;
@@ -151,6 +230,25 @@ export function App() {
     showToast('Pengaturan akun admin berhasil diperbarui!', 'success');
   };
 
+  const handleSaveGitHubConfig = async (
+    nextConfig: GitHubSyncConfig,
+    syncNow: boolean
+  ) => {
+    setGithubConfig(nextConfig);
+    if (syncNow) {
+      await syncToGitHub(
+        { project, milestones, logs },
+        'Sync dashboard data from Admin Settings',
+        'Pengaturan GitHub disimpan',
+        nextConfig
+      );
+      setIsSettingsModalOpen(false);
+    } else {
+      setIsSettingsModalOpen(false);
+      showToast('Pengaturan GitHub disimpan.', 'success');
+    }
+  };
+
   const handleNextMascotQuote = () => {
     const randomIndex = Math.floor(Math.random() * MASCOT_QUOTES.length);
     setMascotMessage(MASCOT_QUOTES[randomIndex]);
@@ -160,7 +258,11 @@ export function App() {
     if (!canEdit) return;
     setProject(updated);
     setIsProjectModalOpen(false);
-    showToast('Informasi proyek diperbarui!', 'success');
+    void syncToGitHub(
+      { project: updated, milestones, logs },
+      'Update project info via Admin',
+      'Informasi proyek diperbarui'
+    );
   };
 
   const handleOpenAddMilestone = () => {
@@ -177,38 +279,57 @@ export function App() {
 
   const handleSaveMilestone = (milestone: Milestone) => {
     if (!canEdit) return;
-    if (editingMilestoneIdx !== null) {
-      setMilestones((prev) =>
-        prev.map((m, i) => (i === editingMilestoneIdx ? milestone : m))
-      );
-      showToast('Tahapan berhasil diperbarui!', 'success');
-    } else {
-      setMilestones((prev) => [...prev, milestone]);
-      showToast('Tahapan baru ditambahkan!', 'success');
-    }
+    const isEdit = editingMilestoneIdx !== null;
+    const nextMilestones = isEdit
+      ? milestones.map((m, i) => (i === editingMilestoneIdx ? milestone : m))
+      : [...milestones, milestone];
+
+    setMilestones(nextMilestones);
     setIsMilestoneModalOpen(false);
+    void syncToGitHub(
+      { project, milestones: nextMilestones, logs },
+      isEdit
+        ? `Update milestone: ${milestone.title}`
+        : `Add milestone: ${milestone.title}`,
+      isEdit ? 'Tahapan berhasil diperbarui' : 'Tahapan baru ditambahkan'
+    );
   };
 
   const handleDeleteMilestone = (index: number) => {
     if (!canEdit) return;
     if (window.confirm('Apakah Anda yakin ingin menghapus tahapan ini?')) {
-      setMilestones((prev) => prev.filter((_, i) => i !== index));
-      showToast('Tahapan telah dihapus', 'info');
+      const nextMilestones = milestones.filter((_, i) => i !== index);
+      setMilestones(nextMilestones);
+      void syncToGitHub(
+        { project, milestones: nextMilestones, logs },
+        'Delete milestone via Admin',
+        'Tahapan telah dihapus'
+      );
     }
   };
 
   const handleSaveDailyLog = (newLog: DailyLog) => {
     if (!canEdit) return;
-    setLogs((prev) => [...prev, newLog]);
+    const nextLogs = [...logs, newLog];
+    setLogs(nextLogs);
     setIsLogModalOpen(false);
-    showToast('Dokumentasi harian berhasil diunggah!', 'success');
+    void syncToGitHub(
+      { project, milestones, logs: nextLogs },
+      `Add daily log: ${newLog.title}`,
+      'Dokumentasi harian berhasil diunggah'
+    );
   };
 
   const handleDeleteDailyLog = (id: string) => {
     if (!canEdit) return;
     if (window.confirm('Hapus dokumentasi harian ini?')) {
-      setLogs((prev) => prev.filter((l) => l.id !== id));
-      showToast('Dokumentasi dihapus', 'info');
+      const nextLogs = logs.filter((l) => l.id !== id);
+      setLogs(nextLogs);
+      void syncToGitHub(
+        { project, milestones, logs: nextLogs },
+        'Delete daily log via Admin',
+        'Dokumentasi dihapus'
+      );
     }
   };
 
@@ -221,7 +342,10 @@ export function App() {
       <Header
         mode={canEdit ? 'admin' : 'client'}
         isAdminLoggedIn={isAdminLoggedIn}
+        isSyncing={isSyncing}
+        hasGitHubToken={Boolean(githubConfig.token)}
         onModeChange={handleModeChange}
+        onRefreshData={() => void loadFromGitHub(true)}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onLogout={handleAdminLogout}
       />
@@ -283,8 +407,13 @@ export function App() {
       <AdminSettingsModal
         isOpen={isSettingsModalOpen}
         currentCreds={adminCreds}
+        githubConfig={githubConfig}
+        isSyncing={isSyncing}
         onClose={() => setIsSettingsModalOpen(false)}
         onSaveCredentials={handleSaveAdminCredentials}
+        onSaveGitHubConfig={(cfg, syncNow) =>
+          void handleSaveGitHubConfig(cfg, syncNow)
+        }
       />
 
       <ProjectModal
