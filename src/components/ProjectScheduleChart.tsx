@@ -26,8 +26,8 @@ const MONTH_MAP: Record<string, number> = {
 };
 
 const BAR_COLORS = [
-  '#2A8C82', // Teal (matches Phase 1 in reference)
-  '#5B9BD5', // Soft architectural blue
+  '#2A8C82', // Teal
+  '#5B9BD5', // Soft Blue
   '#3F3F40', // Charcoal
   '#DD5B2B', // Warm Rust
   '#B8330A', // Terracotta
@@ -55,7 +55,6 @@ function parseTargetRange(
         const monthKey = match[2].slice(0, 3).toLowerCase();
         const month = MONTH_MAP[monthKey];
         if (month === undefined || Number.isNaN(day)) return null;
-        // Handle year rollover if project spans Dec -> Jan
         let year = projYear;
         if (
           projEnd.getFullYear() > projYear &&
@@ -74,7 +73,6 @@ function parseTargetRange(
     }
   }
 
-  // Fallback: evenly distribute across project timeline
   const slice = totalMs / Math.max(1, totalCount);
   return {
     start: new Date(projStart.getTime() + index * slice),
@@ -113,6 +111,31 @@ function getMonthTicks(start: Date, end: Date): { label: string; pct: number }[]
   return ticks;
 }
 
+/**
+ * Smooth Catmull-Rom spline converted to SVG cubic Bezier path
+ * so there are zero artificial flat-step wiggles.
+ */
+function toCatmullRomPath(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = Math.max(0, Math.min(100, p1.y + (p2.y - p0.y) / 6));
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = Math.max(0, Math.min(100, p2.y - (p3.y - p1.y) / 6));
+
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
 export function ProjectScheduleChart({
   project,
   milestones,
@@ -146,70 +169,70 @@ export function ProjectScheduleChart({
       );
       const rawLeft = ((range.start.getTime() - start.getTime()) / totalMs) * 100;
       const rawRight = ((range.end.getTime() - start.getTime()) / totalMs) * 100;
-      const leftPct = Math.max(0, Math.min(94, rawLeft));
-      const rightPct = Math.max(leftPct + 5, Math.min(100, rawRight));
+      const leftPct = Math.max(0, Math.min(92, rawLeft));
+      const rightPct = Math.max(leftPct + 6, Math.min(100, rawRight));
 
       return {
         ms,
         idx,
         leftPct,
         widthPct: rightPct - leftPct,
+        rightPct,
         color: BAR_COLORS[idx % BAR_COLORS.length],
       };
     });
 
     const monthTicks = getMonthTicks(start, safeEnd);
 
-    // Build S-Curve points (11 sample points from 0% to 100% of timeline)
-    const sampleCount = 10;
+    // Sample 24 points for a silky-smooth S-Curve aligned with the bars
+    const sampleCount = 24;
     const plannedPoints: { x: number; y: number }[] = [];
     const actualPoints: { x: number; y: number }[] = [];
 
+    // Find the furthest X% reached by actual progress across the bars
+    let actualFrontierPct = 0;
+    bars.forEach((b) => {
+      const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+      if (prog > 0) {
+        const reachedPct = b.leftPct + (prog / 100) * b.widthPct;
+        if (reachedPct > actualFrontierPct) {
+          actualFrontierPct = reachedPct;
+        }
+      }
+    });
+
+    const count = Math.max(1, bars.length);
+
     for (let i = 0; i <= sampleCount; i++) {
       const tPct = (i / sampleCount) * 100;
-      const tMs = start.getTime() + (i / sampleCount) * totalMs;
 
-      // Planned cumulative % across milestones
       let plannedSum = 0;
-      let actualSum = 0;
-
       bars.forEach((b) => {
-        const bStartMs = start.getTime() + (b.leftPct / 100) * totalMs;
-        const bEndMs =
-          start.getTime() + ((b.leftPct + b.widthPct) / 100) * totalMs;
-        const span = Math.max(1, bEndMs - bStartMs);
-        const elapsedRatio = Math.max(0, Math.min(1, (tMs - bStartMs) / span));
-
+        const elapsedRatio = Math.max(
+          0,
+          Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
+        );
         plannedSum += elapsedRatio * 100;
-        // Actual progress contributes proportionally along elapsed timeline up to its reported %
-        const msProgress = Number(b.ms.progress || 0);
-        actualSum += Math.min(msProgress, elapsedRatio * 100);
       });
-
-      const count = Math.max(1, bars.length);
-      const plannedAvg = Math.round(plannedSum / count);
-      const actualAvg = Math.round(actualSum / count);
-
+      const plannedAvg = plannedSum / count;
       plannedPoints.push({ x: tPct, y: 100 - plannedAvg });
-      actualPoints.push({ x: tPct, y: 100 - actualAvg });
+
+      // Build actual curve up to actualFrontierPct
+      if (tPct <= actualFrontierPct) {
+        let actualSum = 0;
+        bars.forEach((b) => {
+          const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+          const elapsedRatio = Math.max(
+            0,
+            Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
+          );
+          actualSum += Math.min(prog, elapsedRatio * 100);
+        });
+        actualPoints.push({ x: tPct, y: 100 - actualSum / count });
+      }
     }
 
-    const toSmoothPath = (pts: { x: number; y: number }[]) => {
-      if (pts.length === 0) return '';
-      return pts.reduce((acc, p, i, arr) => {
-        if (i === 0) return `M ${p.x} ${p.y}`;
-        const prev = arr[i - 1];
-        const cx = (prev.x + p.x) / 2;
-        return `${acc} C ${cx} ${prev.y}, ${cx} ${p.y}, ${p.x} ${p.y}`;
-      }, '');
-    };
-
-    const nowMs = Date.now();
-    const todayPct =
-      nowMs >= start.getTime() && nowMs <= safeEnd.getTime()
-        ? ((nowMs - start.getTime()) / totalMs) * 100
-        : null;
-
+    // Ensure actual curve ends cleanly at exact frontier & overallActual%
     const overallActual =
       milestones.length > 0
         ? Math.round(
@@ -218,12 +241,39 @@ export function ProjectScheduleChart({
           )
         : 0;
 
+    if (actualFrontierPct > 0) {
+      const lastPt = actualPoints[actualPoints.length - 1];
+      if (!lastPt || Math.abs(lastPt.x - actualFrontierPct) > 0.5) {
+        actualPoints.push({
+          x: actualFrontierPct,
+          y: 100 - overallActual,
+        });
+      }
+    }
+
+    const nowMs = Date.now();
+    const todayPct =
+      nowMs >= start.getTime() && nowMs <= safeEnd.getTime()
+        ? ((nowMs - start.getTime()) / totalMs) * 100
+        : null;
+
+    const actualPath = toCatmullRomPath(actualPoints);
+    const actualLastX =
+      actualPoints.length > 0
+        ? actualPoints[actualPoints.length - 1].x
+        : 0;
+
     return {
       bars,
       monthTicks,
-      plannedPath: toSmoothPath(plannedPoints),
-      actualPath: toSmoothPath(actualPoints),
-      actualAreaPath: `${toSmoothPath(actualPoints)} L 100 100 L 0 100 Z`,
+      plannedPath: toCatmullRomPath(plannedPoints),
+      actualPath,
+      actualAreaPath:
+        actualPoints.length > 1
+          ? `${actualPath} L ${actualLastX.toFixed(2)} 100 L 0 100 Z`
+          : '',
+      actualEndPoint:
+        actualPoints.length > 0 ? actualPoints[actualPoints.length - 1] : null,
       todayPct,
       overallActual,
     };
@@ -234,9 +284,13 @@ export function ProjectScheduleChart({
   const showGantt = viewMode === 'combined' || viewMode === 'gantt';
   const showSCurve = viewMode === 'combined' || viewMode === 'scurve';
 
+  // Compact vertical pitch: 30px per stage (bars slightly overlap vertically like reference!)
+  const rowStepPx = 30;
+  const ganttHeightPx = Math.max(190, chartData.bars.length * rowStepPx + 22);
+
   return (
     <section className="bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
-      {/* Editorial Top Header (inspired by reference chart) */}
+      {/* Editorial Top Header */}
       <div className="border-b border-[#E6DED5] pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#73706B]">
@@ -318,11 +372,11 @@ export function ProjectScheduleChart({
         )}
       </div>
 
-      {/* Chart Canvas */}
+      {/* Chart Canvas with dedicated right-hand Y-axis gutter so labels never collide */}
       <div className="overflow-x-auto">
-        <div className="min-w-[600px] bg-[#F6F4EF]/65 border border-[#E6DED5] rounded-sm p-4 relative">
+        <div className="min-w-[640px] bg-[#F6F4EF]/65 border border-[#E6DED5] rounded-sm p-4 pr-11 relative">
           {/* Month Header Row */}
-          <div className="relative h-6 border-b border-[#E6DED5] mb-3">
+          <div className="relative h-6 border-b border-[#E6DED5] mb-2">
             {chartData.monthTicks.map((tick, i) => (
               <span
                 key={`${tick.label}-${i}`}
@@ -335,7 +389,12 @@ export function ProjectScheduleChart({
           </div>
 
           {/* Plot Area */}
-          <div className="relative" style={{ minHeight: `${Math.max(220, chartData.bars.length * 46)}px` }}>
+          <div
+            className="relative"
+            style={{
+              height: showGantt ? `${ganttHeightPx}px` : '220px',
+            }}
+          >
             {/* Vertical Month Gridlines */}
             {chartData.monthTicks.map((tick, i) => (
               <div
@@ -357,64 +416,59 @@ export function ProjectScheduleChart({
               </div>
             )}
 
-            {/* Staggered Gantt Phase Bars (Matching Uploaded Reference) */}
-            {showGantt && (
-              <div className="relative z-10 space-y-2 py-2">
-                {chartData.bars.map((bar) => (
+            {/* Compact Overlapping Gantt Phase Bars */}
+            {showGantt &&
+              chartData.bars.map((bar) => {
+                const topPx = bar.idx * rowStepPx + 6;
+                const alignRight = bar.leftPct > 65;
+
+                return (
                   <div
                     key={`${bar.ms.title}-${bar.idx}`}
-                    className="relative h-10"
+                    style={{
+                      top: `${topPx}px`,
+                      left: `${bar.leftPct}%`,
+                      width: `${bar.widthPct}%`,
+                    }}
                     onMouseEnter={() => setHoveredIdx(bar.idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
+                    className="absolute z-10 group cursor-pointer"
                   >
+                    {/* Main Phase Bar (Multiply Blend like reference) */}
                     <div
-                      style={{
-                        left: `${bar.leftPct}%`,
-                        width: `${bar.widthPct}%`,
-                      }}
-                      className="absolute top-0 group cursor-pointer"
+                      style={{ backgroundColor: bar.color }}
+                      className="h-4.5 opacity-85 mix-blend-multiply relative overflow-hidden transition-opacity group-hover:opacity-100"
                     >
-                      {/* Main Phase Bar with Multiply Blend */}
                       <div
-                        style={{ backgroundColor: bar.color }}
-                        className="h-5 opacity-85 mix-blend-multiply relative overflow-hidden transition-opacity group-hover:opacity-100"
-                      >
-                        {/* Inner Progress Indicator */}
-                        <div
-                          style={{ width: `${bar.ms.progress}%` }}
-                          className="h-full bg-black/20"
-                        />
-                      </div>
+                        style={{ width: `${bar.ms.progress}%` }}
+                        className="h-full bg-black/20"
+                      />
+                    </div>
 
-                      {/* Phase Label Underneath Left Edge (like "Phase 1" in reference) */}
-                      <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap">
-                        <span className="text-[11px] font-bold text-[#2E2D2C]">
-                          {bar.ms.title.length > 26
-                            ? `${bar.ms.title.slice(0, 26)}…`
-                            : bar.ms.title}
-                        </span>
-                        <span className="text-[10px] font-semibold text-[#73706B]">
-                          ({bar.ms.progress}%)
-                        </span>
-                      </div>
+                    {/* Crisp Readable Phase Label Underneath */}
+                    <div
+                      className={`mt-0.5 flex items-center gap-1 whitespace-nowrap pointer-events-none ${
+                        alignRight ? 'justify-end' : 'justify-start'
+                      }`}
+                    >
+                      <span className="bg-[#F6F4EF]/90 px-1 text-[10px] font-bold text-[#2E2D2C] leading-tight">
+                        {bar.ms.title}
+                      </span>
+                      <span className="bg-[#F6F4EF]/90 px-0.5 text-[10px] font-bold text-[#B8330A] leading-tight">
+                        ({bar.ms.progress}%)
+                      </span>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
+                );
+              })}
 
             {/* S-Curve SVG Overlay */}
             {showSCurve && (
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className={`${
-                  showGantt
-                    ? 'absolute inset-0 w-full h-full pointer-events-none z-20'
-                    : 'w-full h-56'
-                }`}
+                className="absolute inset-0 w-full h-full pointer-events-none z-20"
               >
-                {/* Horizontal percentage reference lines when S-Curve only */}
                 {!showGantt &&
                   [25, 50, 75].map((pct) => (
                     <line
@@ -428,39 +482,51 @@ export function ProjectScheduleChart({
                     />
                   ))}
 
-                {/* Soft Terracotta Area Under Actual Curve */}
-                <path
-                  d={chartData.actualAreaPath}
-                  fill="rgba(184, 51, 10, 0.08)"
-                />
+                {chartData.actualAreaPath && (
+                  <path
+                    d={chartData.actualAreaPath}
+                    fill="rgba(184, 51, 10, 0.08)"
+                  />
+                )}
 
-                {/* Planned S-Curve (Dashed Charcoal) */}
                 <path
                   d={chartData.plannedPath}
                   fill="none"
                   stroke="#3F3F40"
-                  strokeWidth="0.9"
-                  strokeDasharray="2 1.5"
+                  strokeWidth="1.2"
+                  strokeDasharray="2.5 2"
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Actual S-Curve (Solid Terracotta) */}
-                <path
-                  d={chartData.actualPath}
-                  fill="none"
-                  stroke="#B8330A"
-                  strokeWidth="2.4"
-                  vectorEffect="non-scaling-stroke"
-                />
+                {chartData.actualPath && (
+                  <path
+                    d={chartData.actualPath}
+                    fill="none"
+                    stroke="#B8330A"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                )}
               </svg>
             )}
 
-            {/* Right-side S-Curve % Axis Labels */}
+            {/* Actual S-Curve End Dot (non-distorted) */}
+            {showSCurve && chartData.actualEndPoint && (
+              <div
+                style={{
+                  left: `${chartData.actualEndPoint.x}%`,
+                  top: `${chartData.actualEndPoint.y}%`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#B8330A] border-2 border-white rounded-full shadow-xs pointer-events-none z-30"
+              />
+            )}
+
+            {/* Dedicated Right Gutter for S-Curve % Axis Labels */}
             {showSCurve && (
-              <div className="absolute right-1 top-1 bottom-1 flex flex-col justify-between text-[9px] font-bold text-[#73706B] pointer-events-none z-30">
-                <span className="bg-white/80 px-1">100%</span>
-                <span className="bg-white/80 px-1">50%</span>
-                <span className="bg-white/80 px-1">0%</span>
+              <div className="absolute -right-9 top-0 bottom-0 w-8 flex flex-col justify-between items-end text-[9px] font-bold text-[#73706B] pointer-events-none z-30">
+                <span>100%</span>
+                <span>50%</span>
+                <span>0%</span>
               </div>
             )}
           </div>
