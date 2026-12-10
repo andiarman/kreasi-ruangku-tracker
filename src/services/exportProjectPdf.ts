@@ -20,25 +20,21 @@ function normalizeWhatsAppDigits(rawPhone?: string): string {
   return digits;
 }
 
-function truncateText(str: string, maxLen: number): string {
-  if (str.length <= maxLen) return str;
-  return `${str.slice(0, maxLen - 1).trim()}...`;
-}
-
 function loadImageForPdf(
-  src: string
+  src: string,
+  maxWidth = 1200,
+  format: 'image/jpeg' | 'image/png' = 'image/jpeg'
 ): Promise<{ dataUrl: string; width: number; height: number } | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        const maxW = 1200;
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
-        if (w > maxW) {
-          h = Math.round((h * maxW) / w);
-          w = maxW;
+        let w = img.naturalWidth || img.width || 200;
+        let h = img.naturalHeight || img.height || 200;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
         }
         const canvas = document.createElement('canvas');
         canvas.width = w;
@@ -48,11 +44,13 @@ function loadImageForPdf(
           resolve(null);
           return;
         }
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, w, h);
+        if (format === 'image/jpeg') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+        }
         ctx.drawImage(img, 0, 0, w, h);
         resolve({
-          dataUrl: canvas.toDataURL('image/jpeg', 0.82),
+          dataUrl: canvas.toDataURL(format, 0.85),
           width: w,
           height: h,
         });
@@ -160,30 +158,44 @@ export async function exportProjectToPdf(
   )}`;
   const igUrl = 'https://www.instagram.com/petative_atelier/';
 
+  const logoPng = await loadImageForPdf(
+    `${import.meta.env.BASE_URL}logo-petative.svg`,
+    256,
+    'image/png'
+  );
+
   const addPageHeader = (subtitle: string) => {
     pdf.setFillColor(184, 51, 10); // #B8330A
     pdf.rect(0, 0, pageW, 2.5, 'F');
 
     pdf.setFillColor(246, 244, 239); // #F6F4EF
-    pdf.rect(0, 2.5, pageW, 16.5, 'F');
+    pdf.rect(0, 2.5, pageW, 17, 'F');
 
     pdf.setDrawColor(230, 222, 213);
-    pdf.line(0, 19, pageW, 19);
+    pdf.line(0, 19.5, pageW, 19.5);
+
+    let textStartX = margin;
+    if (logoPng) {
+      pdf.addImage(logoPng.dataUrl, 'PNG', margin, 5.5, 11, 11);
+      textStartX = margin + 14;
+    }
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(11.5);
     pdf.setTextColor(184, 51, 10);
-    pdf.text('PETATIVE ATELIER', margin, 10);
+    pdf.text('PETATIVE ATELIER', textStartX, 10.5);
 
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7.8);
     pdf.setTextColor(115, 112, 107);
-    pdf.text(`Architecture & Interior  |  ${subtitle}`, margin, 15);
+    pdf.text(`Architecture & Interior  |  ${subtitle}`, textStartX, 15.5);
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8);
     pdf.setTextColor(46, 45, 44);
-    pdf.text(`ID: ${projectDoc.code}`, pageW - margin, 10, { align: 'right' });
+    pdf.text(`ID: ${projectDoc.code}`, pageW - margin, 10.5, {
+      align: 'right',
+    });
     pdf.setFont('helvetica', 'normal');
     pdf.setTextColor(115, 112, 107);
     pdf.text(
@@ -193,30 +205,33 @@ export async function exportProjectToPdf(
         year: 'numeric',
       })}`,
       pageW - margin,
-      15,
+      15.5,
       { align: 'right' }
     );
   };
 
   // ==================== PAGE 1: OVERVIEW, CHART & MILESTONES ====================
   addPageHeader('Laporan Arsip Proyek');
-  let y = 24;
+  let y = 24.5;
 
-  // Category Pill (auto-sized width so it never cramps)
+  // Category Pill (wraps cleanly if very long, never truncated)
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7.5);
-  const badgeText = cleanType.slice(0, 42);
-  const badgeW = Math.min(contentW, pdf.getTextWidth(badgeText) + 7);
+  const badgeLines = pdf.splitTextToSize(cleanType, contentW - 8) as string[];
+  const badgeW =
+    badgeLines.length === 1
+      ? Math.min(contentW, pdf.getTextWidth(badgeLines[0]) + 7)
+      : contentW;
+  const badgeH = 3.2 + badgeLines.length * 3.4;
   pdf.setFillColor(245, 223, 211);
   pdf.setDrawColor(230, 199, 181);
-  pdf.rect(margin, y, badgeW, 6, 'FD');
+  pdf.rect(margin, y, badgeW, badgeH, 'FD');
   pdf.setTextColor(143, 38, 7);
-  pdf.text(badgeText, margin + 3.5, y + 4.2);
+  pdf.text(badgeLines, margin + 3.5, y + 4.3);
 
-  // Clean spacing below badge so title NEVER overlaps
-  y += 12.5;
+  y += badgeH + 6.5;
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(15.5);
+  pdf.setFontSize(15);
   pdf.setTextColor(46, 45, 44);
   const titleLines = pdf.splitTextToSize(cleanTitle, contentW) as string[];
   pdf.text(titleLines, margin, y);
@@ -229,7 +244,7 @@ export async function exportProjectToPdf(
   pdf.text(addrLines, margin, y);
   y += addrLines.length * 4 + 2.5;
 
-  // 4 Metadata Boxes
+  // 4 Metadata Boxes (dynamic height so PM name never gets cut off!)
   const durationDays = calculateDurationDays(project.startDate, project.endDate);
   const metaItems = [
     { label: 'TANGGAL MULAI', value: formatDateNice(project.startDate) },
@@ -239,20 +254,28 @@ export async function exportProjectToPdf(
   ];
   const boxGap = 2.5;
   const boxW = (contentW - boxGap * 3) / 4;
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7.8);
+  const metaWrapped = metaItems.map(
+    (item) => pdf.splitTextToSize(item.value || '-', boxW - 5) as string[]
+  );
+  const maxMetaLines = Math.max(...metaWrapped.map((lines) => lines.length));
+  const metaBoxH = 7.5 + maxMetaLines * 3.6;
+
   metaItems.forEach((item, idx) => {
     const bx = margin + idx * (boxW + boxGap);
     pdf.setFillColor(246, 244, 239);
     pdf.setDrawColor(230, 222, 213);
-    pdf.rect(bx, y, boxW, 11.5, 'FD');
+    pdf.rect(bx, y, boxW, metaBoxH, 'FD');
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.2);
     pdf.setTextColor(115, 112, 107);
     pdf.text(item.label, bx + 2.5, y + 4.2);
-    pdf.setFontSize(8);
+    pdf.setFontSize(7.8);
     pdf.setTextColor(46, 45, 44);
-    pdf.text(truncateText(item.value, 22), bx + 2.5, y + 9.2);
+    pdf.text(metaWrapped[idx], bx + 2.5, y + 8.6);
   });
-  y += 15;
+  y += metaBoxH + 3.5;
 
   // Overall Progress Bar
   const totalProg = milestones.reduce((s, m) => s + Number(m.progress || 0), 0);
@@ -274,10 +297,10 @@ export async function exportProjectToPdf(
     pdf.setFillColor(184, 51, 10);
     pdf.rect(margin, y, (contentW * avgProg) / 100, 4, 'F');
   }
-  y += 6.8;
+  y += 6.5;
 
   // Quick Jump Link Box to Daily Docs
-  const jumpButtonPos = { x: margin, y, w: contentW, h: 7.2 };
+  const jumpButtonPos = { x: margin, y, w: contentW, h: 7 };
   if (logs.length > 0) {
     pdf.setFillColor(245, 223, 211);
     pdf.setDrawColor(221, 91, 43);
@@ -294,10 +317,10 @@ export async function exportProjectToPdf(
     pdf.text(
       `[Klik di sini] Lompat ke Dokumentasi Lapangan (${logs.length} Catatan & Foto) ->`,
       pageW / 2,
-      y + 4.9,
+      y + 4.7,
       { align: 'center' }
     );
-    y += 10.5;
+    y += 10;
   }
 
   // ==================== VECTOR TIME SCHEDULE & S-CURVE ====================
@@ -308,12 +331,40 @@ export async function exportProjectToPdf(
     pdf.text('Time Schedule & Kurva-S', margin, y + 2.5);
     y += 5;
 
-    const chartLeftColW = 66;
+    const chartLeftColW = 70;
     const axisGutterW = 9;
     const chartRightW = contentW - chartLeftColW - axisGutterW;
-    const rowH = 6;
     const headerH = 5.5;
-    const chartH = headerH + milestones.length * rowH;
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(6.5);
+    const pStart = project.startDate
+      ? new Date(`${project.startDate}T00:00:00`)
+      : new Date();
+    const pEnd = project.endDate
+      ? new Date(`${project.endDate}T23:59:59`)
+      : new Date(pStart.getTime() + 90 * 86400000);
+    const safeEnd =
+      pEnd.getTime() > pStart.getTime()
+        ? pEnd
+        : new Date(pStart.getTime() + 30 * 86400000);
+
+    const spans = milestones.map((ms, idx) => {
+      const labelLines = pdf.splitTextToSize(
+        stripEmojis(ms.title),
+        chartLeftColW - 14
+      ) as string[];
+      const rowH = Math.max(6.2, labelLines.length * 3.1 + 2.6);
+      return {
+        ms,
+        labelLines,
+        rowH,
+        ...parseBarSpan(ms.target, pStart, safeEnd, idx, milestones.length),
+      };
+    });
+
+    const plotH = spans.reduce((s, item) => s + item.rowH, 0);
+    const chartH = headerH + plotH;
 
     pdf.setDrawColor(230, 222, 213);
     pdf.setFillColor(255, 255, 255);
@@ -326,20 +377,8 @@ export async function exportProjectToPdf(
     pdf.setTextColor(115, 112, 107);
     pdf.text('TAHAPAN PEKERJAAN', margin + 2, y + 3.9);
 
-    const pStart = project.startDate
-      ? new Date(`${project.startDate}T00:00:00`)
-      : new Date();
-    const pEnd = project.endDate
-      ? new Date(`${project.endDate}T23:59:59`)
-      : new Date(pStart.getTime() + 90 * 86400000);
-    const safeEnd =
-      pEnd.getTime() > pStart.getTime()
-        ? pEnd
-        : new Date(pStart.getTime() + 30 * 86400000);
-
     const plotX = margin + chartLeftColW;
     const plotY = y + headerH;
-    const plotH = milestones.length * rowH;
 
     const totalMs = safeEnd.getTime() - pStart.getTime();
     const cursor = new Date(pStart.getFullYear(), pStart.getMonth(), 1);
@@ -370,31 +409,29 @@ export async function exportProjectToPdf(
       [217, 119, 6],
     ];
 
-    const spans = milestones.map((ms, idx) => ({
-      ms,
-      ...parseBarSpan(ms.target, pStart, safeEnd, idx, milestones.length),
-    }));
-
+    let rowY = plotY;
     spans.forEach((item, idx) => {
-      const ry = plotY + idx * rowH;
       pdf.setDrawColor(238, 232, 225);
-      pdf.line(margin, ry + rowH, margin + contentW, ry + rowH);
+      pdf.line(margin, rowY + item.rowH, margin + contentW, rowY + item.rowH);
 
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(6.5);
       pdf.setTextColor(46, 45, 44);
-      const label = truncateText(stripEmojis(item.ms.title), 36);
-      pdf.text(label, margin + 2, ry + 4.1);
+      pdf.text(item.labelLines, margin + 2, rowY + 3.8);
 
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(184, 51, 10);
-      pdf.text(`${item.ms.progress}%`, plotX - 2, ry + 4.1, { align: 'right' });
+      pdf.text(`${item.ms.progress}%`, plotX - 2, rowY + 3.8, {
+        align: 'right',
+      });
 
       const bx = plotX + (chartRightW * item.leftPct) / 100;
       const bw = (chartRightW * item.widthPct) / 100;
       const [r, g, b] = barRgbList[idx % barRgbList.length];
       pdf.setFillColor(r, g, b);
-      pdf.rect(bx, ry + 1.5, bw, 3, 'F');
+      pdf.rect(bx, rowY + (item.rowH - 3) / 2, bw, 3, 'F');
+
+      rowY += item.rowH;
     });
 
     pdf.setDrawColor(230, 222, 213);
@@ -485,7 +522,6 @@ export async function exportProjectToPdf(
       pdf.circle(endPt.x, endPt.y, 1.0, 'F');
     }
 
-    // Right Gutter % Labels (never overlap chart)
     pdf.setLineWidth(0.2);
     pdf.setFontSize(5.8);
     pdf.setTextColor(115, 112, 107);
@@ -495,10 +531,10 @@ export async function exportProjectToPdf(
     });
     pdf.text('0%', pageW - margin - 1.5, plotY + plotH - 1, { align: 'right' });
 
-    y += chartH + 6.5;
+    y += chartH + 6;
   }
 
-  // ==================== MILESTONES LIST ====================
+  // ==================== MILESTONES LIST (FULL WRAPPED TEXT) ====================
   const milestonesStartPage = pdf.getNumberOfPages();
   if (y > pageH - 40) {
     pdf.addPage();
@@ -513,9 +549,29 @@ export async function exportProjectToPdf(
   y += 4;
 
   milestones.forEach((ms) => {
-    const descText = stripEmojis(ms.desc);
-    const descLines = pdf.splitTextToSize(descText, contentW - 6) as string[];
-    const cardH = 11.5 + descLines.length * 3.6;
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(8.5);
+    const msTitleLines = pdf.splitTextToSize(
+      stripEmojis(ms.title),
+      contentW - 36
+    ) as string[];
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(7.2);
+    const targetLines = pdf.splitTextToSize(
+      `Target: ${stripEmojis(ms.target || '-')}`,
+      contentW - 6
+    ) as string[];
+    const descLines = pdf.splitTextToSize(
+      stripEmojis(ms.desc),
+      contentW - 6
+    ) as string[];
+
+    const cardH =
+      5.5 +
+      msTitleLines.length * 3.8 +
+      targetLines.length * 3.3 +
+      descLines.length * 3.5;
 
     if (y + cardH > bottomLimit) {
       pdf.addPage();
@@ -530,7 +586,7 @@ export async function exportProjectToPdf(
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8.5);
     pdf.setTextColor(46, 45, 44);
-    pdf.text(stripEmojis(ms.title), margin + 3, y + 4.8);
+    pdf.text(msTitleLines, margin + 3, y + 4.8);
 
     pdf.setFontSize(7.5);
     pdf.setTextColor(184, 51, 10);
@@ -538,15 +594,17 @@ export async function exportProjectToPdf(
       align: 'right',
     });
 
+    const targetY = y + 4.8 + msTitleLines.length * 3.8;
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7.2);
     pdf.setTextColor(115, 112, 107);
-    pdf.text(`Target: ${stripEmojis(ms.target || '-')}`, margin + 3, y + 8.8);
+    pdf.text(targetLines, margin + 3, targetY);
 
+    const descY = targetY + targetLines.length * 3.3 + 0.5;
     pdf.setTextColor(63, 63, 64);
-    pdf.text(descLines, margin + 3, y + 12.6);
+    pdf.text(descLines, margin + 3, descY);
 
-    y += cardH + 2.2;
+    y += cardH + 2;
   });
 
   // ==================== DAILY DOCUMENTATION PAGES ====================
@@ -555,7 +613,7 @@ export async function exportProjectToPdf(
     pdf.addPage();
     docsStartPage = pdf.getNumberOfPages();
     addPageHeader('Dokumentasi Harian Lapangan');
-    y = 24;
+    y = 24.5;
 
     // Clickable "Back to Summary" link
     pdf.setFillColor(246, 244, 239);
@@ -573,17 +631,36 @@ export async function exportProjectToPdf(
     );
 
     for (const log of sortedLogs) {
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9.5);
+      const logTitleLines = pdf.splitTextToSize(
+        stripEmojis(log.title),
+        contentW - 8
+      ) as string[];
+
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(7.2);
+      const msLinkLines = log.milestoneTitle
+        ? (pdf.splitTextToSize(
+            `Tahapan: ${stripEmojis(log.milestoneTitle)}`,
+            contentW - 8
+          ) as string[])
+        : [];
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8);
       const logDescLines = pdf.splitTextToSize(
         stripEmojis(log.desc),
         contentW - 8
       ) as string[];
+
       let imgInfo: { dataUrl: string; width: number; height: number } | null =
         null;
       let imgDrawW = 0;
       let imgDrawH = 0;
 
       if (log.image) {
-        imgInfo = await loadImageForPdf(log.image);
+        imgInfo = await loadImageForPdf(log.image, 1200, 'image/jpeg');
         if (imgInfo) {
           const maxImgW = contentW - 12;
           const maxImgH = 72;
@@ -596,17 +673,17 @@ export async function exportProjectToPdf(
         }
       }
 
-      const hasMs = Boolean(log.milestoneTitle);
       const cardH =
-        14.5 +
-        (hasMs ? 5 : 0) +
+        12 +
+        msLinkLines.length * 3.6 +
+        logTitleLines.length * 4.2 +
         logDescLines.length * 4 +
         (imgInfo ? imgDrawH + 6 : 0);
 
       if (y + cardH > bottomLimit) {
         pdf.addPage();
         addPageHeader('Dokumentasi Harian (Lanjutan)');
-        y = 24;
+        y = 24.5;
       }
 
       pdf.setFillColor(255, 255, 255);
@@ -622,31 +699,28 @@ export async function exportProjectToPdf(
       pdf.setTextColor(143, 38, 7);
       pdf.text(dateLabel, margin + 6, y + 6.5);
 
-      let textY = y + 12.5;
-      if (log.milestoneTitle) {
+      let textY = y + 12.2;
+      if (msLinkLines.length > 0) {
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(7.2);
         pdf.setTextColor(115, 112, 107);
-        pdf.text(
-          `Tahapan: ${stripEmojis(log.milestoneTitle)}`,
-          margin + 3,
-          textY
-        );
-        textY += 5;
+        pdf.text(msLinkLines, margin + 3, textY);
+        textY += msLinkLines.length * 3.6 + 1;
       }
 
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(9.5);
       pdf.setTextColor(46, 45, 44);
-      pdf.text(stripEmojis(log.title), margin + 3, textY);
+      pdf.text(logTitleLines, margin + 3, textY);
+      textY += logTitleLines.length * 4.2 + 0.5;
 
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(8);
       pdf.setTextColor(87, 84, 79);
-      pdf.text(logDescLines, margin + 3, textY + 4.3);
+      pdf.text(logDescLines, margin + 3, textY);
 
       if (imgInfo) {
-        const imgY = textY + 5 + logDescLines.length * 4;
+        const imgY = textY + logDescLines.length * 4 + 1.5;
         const imgX = margin + (contentW - imgDrawW) / 2;
         pdf.addImage(imgInfo.dataUrl, 'JPEG', imgX, imgY, imgDrawW, imgDrawH);
       }
@@ -656,11 +730,18 @@ export async function exportProjectToPdf(
   }
 
   // ==================== CONTACT FOOTER BOX (CLICKABLE LINKS) ====================
-  const contactH = 25;
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  const contactSubLines = pdf.splitTextToSize(
+    `Klik tombol di bawah untuk menghubungi ${cleanPm || 'Tim Petative Atelier'}:`,
+    contentW - 8
+  ) as string[];
+  const contactH = 21 + contactSubLines.length * 3.8;
+
   if (y + contactH > bottomLimit) {
     pdf.addPage();
     addPageHeader('Kontak Penanggung Jawab');
-    y = 24;
+    y = 24.5;
   }
 
   pdf.setFillColor(246, 244, 239);
@@ -675,13 +756,9 @@ export async function exportProjectToPdf(
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8);
   pdf.setTextColor(115, 112, 107);
-  pdf.text(
-    `Klik tombol di bawah untuk menghubungi ${cleanPm || 'Tim Petative Atelier'}:`,
-    margin + 4,
-    y + 11
-  );
+  pdf.text(contactSubLines, margin + 4, y + 11);
 
-  const btnY = y + 14;
+  const btnY = y + 11.5 + contactSubLines.length * 3.8;
   const waBtnW = (contentW - 12) / 2;
   pdf.setFillColor(22, 163, 74);
   pdf.rect(margin + 4, btnY, waBtnW, 7.5, 'F');
@@ -703,7 +780,6 @@ export async function exportProjectToPdf(
 
   const totalPages = pdf.getNumberOfPages();
 
-  // Add subtle footer with page number on every page
   for (let p = 1; p <= totalPages; p++) {
     pdf.setPage(p);
     pdf.setFont('helvetica', 'normal');
@@ -717,7 +793,6 @@ export async function exportProjectToPdf(
     );
   }
 
-  // Wire Page 1 Jump Link now that docsStartPage is known
   if (docsStartPage > 0) {
     pdf.setPage(1);
     pdf.link(
@@ -729,7 +804,6 @@ export async function exportProjectToPdf(
     );
   }
 
-  // Add PDF Sidebar Bookmarks / Outline
   try {
     pdf.outline.add(null, '1. Ringkasan & Time Schedule', { pageNumber: 1 });
     pdf.outline.add(null, '2. Tahapan & Milestone', {
