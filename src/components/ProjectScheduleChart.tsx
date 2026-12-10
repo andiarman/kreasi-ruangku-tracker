@@ -26,13 +26,13 @@ const MONTH_MAP: Record<string, number> = {
 };
 
 const BAR_COLORS = [
-  '#2A8C82', // Teal
-  '#5B9BD5', // Soft Blue
-  '#3F3F40', // Charcoal
-  '#DD5B2B', // Warm Rust
-  '#B8330A', // Terracotta
-  '#D97706', // Amber Ochre
-  '#8F2607', // Deep Sienna
+  '#2A8C82',
+  '#5B9BD5',
+  '#3F3F40',
+  '#DD5B2B',
+  '#B8330A',
+  '#D97706',
+  '#8F2607',
 ];
 
 function parseTargetRange(
@@ -111,10 +111,12 @@ function getMonthTicks(start: Date, end: Date): { label: string; pct: number }[]
   return ticks;
 }
 
-/**
- * Smooth Catmull-Rom spline converted to SVG cubic Bezier path
- * so there are zero artificial flat-step wiggles.
- */
+/** Smoothstep S-shaped easing for realistic S-Curve progression */
+function smoothstep(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped * clamped * (3 - 2 * clamped);
+}
+
 function toCatmullRomPath(pts: { x: number; y: number }[]): string {
   if (pts.length === 0) return '';
   if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
@@ -177,19 +179,25 @@ export function ProjectScheduleChart({
         idx,
         leftPct,
         widthPct: rightPct - leftPct,
-        rightPct,
         color: BAR_COLORS[idx % BAR_COLORS.length],
       };
     });
 
     const monthTicks = getMonthTicks(start, safeEnd);
 
-    // Sample 24 points for a silky-smooth S-Curve aligned with the bars
-    const sampleCount = 24;
+    // Classic sigmoidal S-Curve: middle phases carry higher weight than mobilization & handover
+    const weights = bars.map((_, i) => {
+      const n = bars.length;
+      if (n <= 2) return 1;
+      const norm = i / (n - 1); // 0..1
+      return 0.6 + 0.8 * Math.sin(norm * Math.PI);
+    });
+    const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+
+    const sampleCount = 30;
     const plannedPoints: { x: number; y: number }[] = [];
     const actualPoints: { x: number; y: number }[] = [];
 
-    // Find the furthest X% reached by actual progress across the bars
     let actualFrontierPct = 0;
     bars.forEach((b) => {
       const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
@@ -201,38 +209,34 @@ export function ProjectScheduleChart({
       }
     });
 
-    const count = Math.max(1, bars.length);
-
     for (let i = 0; i <= sampleCount; i++) {
       const tPct = (i / sampleCount) * 100;
 
-      let plannedSum = 0;
-      bars.forEach((b) => {
-        const elapsedRatio = Math.max(
+      let plannedWeighted = 0;
+      let actualWeighted = 0;
+
+      bars.forEach((b, idx) => {
+        const w = weights[idx];
+        const ratio = Math.max(
           0,
           Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
         );
-        plannedSum += elapsedRatio * 100;
-      });
-      const plannedAvg = plannedSum / count;
-      plannedPoints.push({ x: tPct, y: 100 - plannedAvg });
+        const eased = smoothstep(ratio);
+        plannedWeighted += w * eased * 100;
 
-      // Build actual curve up to actualFrontierPct
+        const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+        actualWeighted += w * Math.min(prog, eased * 100);
+      });
+
+      const plannedPct = plannedWeighted / totalWeight;
+      plannedPoints.push({ x: tPct, y: 100 - plannedPct });
+
       if (tPct <= actualFrontierPct) {
-        let actualSum = 0;
-        bars.forEach((b) => {
-          const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
-          const elapsedRatio = Math.max(
-            0,
-            Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
-          );
-          actualSum += Math.min(prog, elapsedRatio * 100);
-        });
-        actualPoints.push({ x: tPct, y: 100 - actualSum / count });
+        const actualPct = actualWeighted / totalWeight;
+        actualPoints.push({ x: tPct, y: 100 - actualPct });
       }
     }
 
-    // Ensure actual curve ends cleanly at exact frontier & overallActual%
     const overallActual =
       milestones.length > 0
         ? Math.round(
@@ -242,12 +246,16 @@ export function ProjectScheduleChart({
         : 0;
 
     if (actualFrontierPct > 0) {
+      let frontierActualWeighted = 0;
+      bars.forEach((b, idx) => {
+        const w = weights[idx];
+        const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+        frontierActualWeighted += w * prog;
+      });
+      const frontierY = 100 - frontierActualWeighted / totalWeight;
       const lastPt = actualPoints[actualPoints.length - 1];
-      if (!lastPt || Math.abs(lastPt.x - actualFrontierPct) > 0.5) {
-        actualPoints.push({
-          x: actualFrontierPct,
-          y: 100 - overallActual,
-        });
+      if (!lastPt || Math.abs(lastPt.x - actualFrontierPct) > 0.3) {
+        actualPoints.push({ x: actualFrontierPct, y: frontierY });
       }
     }
 
@@ -259,9 +267,7 @@ export function ProjectScheduleChart({
 
     const actualPath = toCatmullRomPath(actualPoints);
     const actualLastX =
-      actualPoints.length > 0
-        ? actualPoints[actualPoints.length - 1].x
-        : 0;
+      actualPoints.length > 0 ? actualPoints[actualPoints.length - 1].x : 0;
 
     return {
       bars,
@@ -284,13 +290,9 @@ export function ProjectScheduleChart({
   const showGantt = viewMode === 'combined' || viewMode === 'gantt';
   const showSCurve = viewMode === 'combined' || viewMode === 'scurve';
 
-  // Compact vertical pitch: 30px per stage (bars slightly overlap vertically like reference!)
-  const rowStepPx = 30;
-  const ganttHeightPx = Math.max(190, chartData.bars.length * rowStepPx + 22);
-
   return (
     <section className="bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
-      {/* Editorial Top Header */}
+      {/* Header */}
       <div className="border-b border-[#E6DED5] pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#73706B]">
@@ -341,13 +343,13 @@ export function ProjectScheduleChart({
         </div>
       </div>
 
-      {/* Legend */}
+      {/* Legend + Hover Tooltip */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold text-[#73706B]">
         <div className="flex flex-wrap items-center gap-4">
           {showGantt && (
             <span className="flex items-center gap-1.5">
-              <span className="w-4 h-2.5 bg-[#2A8C82] inline-block" />
-              Durasi Tahapan (Time Schedule)
+              <span className="w-3.5 h-2.5 bg-[#2A8C82] inline-block" />
+              Durasi Tahapan
             </span>
           )}
           {showSCurve && (
@@ -372,163 +374,175 @@ export function ProjectScheduleChart({
         )}
       </div>
 
-      {/* Chart Canvas with dedicated right-hand Y-axis gutter so labels never collide */}
+      {/* Time Schedule + S-Curve Table/Grid */}
       <div className="overflow-x-auto">
-        <div className="min-w-[640px] bg-[#F6F4EF]/65 border border-[#E6DED5] rounded-sm p-4 pr-11 relative">
-          {/* Month Header Row */}
-          <div className="relative h-6 border-b border-[#E6DED5] mb-2">
-            {chartData.monthTicks.map((tick, i) => (
-              <span
-                key={`${tick.label}-${i}`}
-                style={{ left: `${tick.pct}%` }}
-                className="absolute top-0 text-[10px] font-bold tracking-wider text-[#73706B] pl-1.5 border-l border-[#D6CCC2] h-full"
-              >
-                {tick.label}
-              </span>
-            ))}
-          </div>
-
-          {/* Plot Area */}
-          <div
-            className="relative"
-            style={{
-              height: showGantt ? `${ganttHeightPx}px` : '220px',
-            }}
-          >
-            {/* Vertical Month Gridlines */}
-            {chartData.monthTicks.map((tick, i) => (
-              <div
-                key={`grid-${i}`}
-                style={{ left: `${tick.pct}%` }}
-                className="absolute top-0 bottom-0 border-l border-[#E6DED5] pointer-events-none"
-              />
-            ))}
-
-            {/* Today Vertical Marker */}
-            {chartData.todayPct !== null && (
-              <div
-                style={{ left: `${chartData.todayPct}%` }}
-                className="absolute top-0 bottom-0 border-l-2 border-dashed border-[#B8330A]/50 pointer-events-none z-20"
-              >
-                <span className="bg-[#B8330A] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-sm -translate-x-1/2 inline-block">
-                  Hari Ini
-                </span>
+        <div className="min-w-[680px] border border-[#E6DED5] rounded-sm bg-[#F6F4EF]/50 flex">
+          {/* Left Column: Stage Names (always clear, never overlaps bars) */}
+          {showGantt && (
+            <div className="w-56 md:w-64 shrink-0 border-r border-[#E6DED5] bg-white">
+              <div className="h-8 px-3 border-b border-[#E6DED5] flex items-center text-[10px] font-bold uppercase tracking-wider text-[#73706B] bg-[#F6F4EF]">
+                Tahapan Pekerjaan
               </div>
-            )}
+              {chartData.bars.map((bar) => (
+                <div
+                  key={`label-${bar.idx}`}
+                  onMouseEnter={() => setHoveredIdx(bar.idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  className={`h-10 px-3 border-b border-[#E6DED5]/60 last:border-b-0 flex items-center justify-between gap-2 text-[11px] cursor-pointer transition ${
+                    hoveredIdx === bar.idx ? 'bg-[#F5DFD3]/45' : ''
+                  }`}
+                >
+                  <span className="font-semibold text-[#2E2D2C] truncate">
+                    {bar.ms.title}
+                  </span>
+                  <span className="font-bold text-[#B8330A] shrink-0 text-[10px]">
+                    {bar.ms.progress}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
-            {/* Compact Overlapping Gantt Phase Bars */}
-            {showGantt &&
-              chartData.bars.map((bar) => {
-                const topPx = bar.idx * rowStepPx + 6;
-                const alignRight = bar.leftPct > 65;
+          {/* Right Area: Timeline Grid + Bars + S-Curve */}
+          <div className="flex-grow relative pr-9">
+            {/* Month Header */}
+            <div className="relative h-8 border-b border-[#E6DED5] bg-[#F6F4EF]">
+              {chartData.monthTicks.map((tick, i) => (
+                <span
+                  key={`${tick.label}-${i}`}
+                  style={{ left: `${tick.pct}%` }}
+                  className="absolute top-0 bottom-0 flex items-center text-[10px] font-bold tracking-wider text-[#73706B] pl-2 border-l border-[#D6CCC2]"
+                >
+                  {tick.label}
+                </span>
+              ))}
+            </div>
 
-                return (
+            {/* Plot Canvas */}
+            <div
+              className="relative"
+              style={{
+                height: showGantt
+                  ? `${chartData.bars.length * 40}px`
+                  : '230px',
+              }}
+            >
+              {/* Vertical Month Gridlines */}
+              {chartData.monthTicks.map((tick, i) => (
+                <div
+                  key={`grid-${i}`}
+                  style={{ left: `${tick.pct}%` }}
+                  className="absolute top-0 bottom-0 border-l border-[#E6DED5] pointer-events-none"
+                />
+              ))}
+
+              {/* Today Vertical Marker */}
+              {chartData.todayPct !== null && (
+                <div
+                  style={{ left: `${chartData.todayPct}%` }}
+                  className="absolute top-0 bottom-0 border-l-2 border-dashed border-[#B8330A]/45 pointer-events-none z-20"
+                >
+                  <span className="bg-[#B8330A] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-sm -translate-x-1/2 inline-block">
+                    Hari Ini
+                  </span>
+                </div>
+              )}
+
+              {/* Horizontal Row Lines + Staggered Gantt Bars */}
+              {showGantt &&
+                chartData.bars.map((bar) => (
                   <div
-                    key={`${bar.ms.title}-${bar.idx}`}
-                    style={{
-                      top: `${topPx}px`,
-                      left: `${bar.leftPct}%`,
-                      width: `${bar.widthPct}%`,
-                    }}
+                    key={`row-${bar.idx}`}
                     onMouseEnter={() => setHoveredIdx(bar.idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
-                    className="absolute z-10 group cursor-pointer"
+                    className={`h-10 border-b border-[#E6DED5]/60 last:border-b-0 relative flex items-center transition ${
+                      hoveredIdx === bar.idx ? 'bg-[#F5DFD3]/30' : ''
+                    }`}
                   >
-                    {/* Main Phase Bar (Multiply Blend like reference) */}
                     <div
-                      style={{ backgroundColor: bar.color }}
-                      className="h-4.5 opacity-85 mix-blend-multiply relative overflow-hidden transition-opacity group-hover:opacity-100"
+                      style={{
+                        left: `${bar.leftPct}%`,
+                        width: `${bar.widthPct}%`,
+                        backgroundColor: bar.color,
+                      }}
+                      className="absolute h-4 opacity-85 mix-blend-multiply overflow-hidden cursor-pointer"
                     >
                       <div
                         style={{ width: `${bar.ms.progress}%` }}
-                        className="h-full bg-black/20"
+                        className="h-full bg-black/25"
                       />
                     </div>
-
-                    {/* Crisp Readable Phase Label Underneath */}
-                    <div
-                      className={`mt-0.5 flex items-center gap-1 whitespace-nowrap pointer-events-none ${
-                        alignRight ? 'justify-end' : 'justify-start'
-                      }`}
-                    >
-                      <span className="bg-[#F6F4EF]/90 px-1 text-[10px] font-bold text-[#2E2D2C] leading-tight">
-                        {bar.ms.title}
-                      </span>
-                      <span className="bg-[#F6F4EF]/90 px-0.5 text-[10px] font-bold text-[#B8330A] leading-tight">
-                        ({bar.ms.progress}%)
-                      </span>
-                    </div>
                   </div>
-                );
-              })}
+                ))}
 
-            {/* S-Curve SVG Overlay */}
-            {showSCurve && (
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full pointer-events-none z-20"
-              >
-                {!showGantt &&
-                  [25, 50, 75].map((pct) => (
-                    <line
-                      key={pct}
-                      x1="0"
-                      y1={100 - pct}
-                      x2="100"
-                      y2={100 - pct}
-                      stroke="#E6DED5"
-                      strokeWidth="0.4"
+              {/* S-Curve SVG Overlay */}
+              {showSCurve && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="absolute inset-0 w-full h-full pointer-events-none z-20"
+                >
+                  {!showGantt &&
+                    [25, 50, 75].map((pct) => (
+                      <line
+                        key={pct}
+                        x1="0"
+                        y1={100 - pct}
+                        x2="100"
+                        y2={100 - pct}
+                        stroke="#E6DED5"
+                        strokeWidth="0.4"
+                      />
+                    ))}
+
+                  {chartData.actualAreaPath && (
+                    <path
+                      d={chartData.actualAreaPath}
+                      fill="rgba(184, 51, 10, 0.08)"
                     />
-                  ))}
+                  )}
 
-                {chartData.actualAreaPath && (
                   <path
-                    d={chartData.actualAreaPath}
-                    fill="rgba(184, 51, 10, 0.08)"
-                  />
-                )}
-
-                <path
-                  d={chartData.plannedPath}
-                  fill="none"
-                  stroke="#3F3F40"
-                  strokeWidth="1.2"
-                  strokeDasharray="2.5 2"
-                  vectorEffect="non-scaling-stroke"
-                />
-
-                {chartData.actualPath && (
-                  <path
-                    d={chartData.actualPath}
+                    d={chartData.plannedPath}
                     fill="none"
-                    stroke="#B8330A"
-                    strokeWidth="2.5"
+                    stroke="#3F3F40"
+                    strokeWidth="1.3"
+                    strokeDasharray="3 2"
                     vectorEffect="non-scaling-stroke"
                   />
-                )}
-              </svg>
-            )}
 
-            {/* Actual S-Curve End Dot (non-distorted) */}
-            {showSCurve && chartData.actualEndPoint && (
-              <div
-                style={{
-                  left: `${chartData.actualEndPoint.x}%`,
-                  top: `${chartData.actualEndPoint.y}%`,
-                }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#B8330A] border-2 border-white rounded-full shadow-xs pointer-events-none z-30"
-              />
-            )}
+                  {chartData.actualPath && (
+                    <path
+                      d={chartData.actualPath}
+                      fill="none"
+                      stroke="#B8330A"
+                      strokeWidth="2.5"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
+                </svg>
+              )}
 
-            {/* Dedicated Right Gutter for S-Curve % Axis Labels */}
-            {showSCurve && (
-              <div className="absolute -right-9 top-0 bottom-0 w-8 flex flex-col justify-between items-end text-[9px] font-bold text-[#73706B] pointer-events-none z-30">
-                <span>100%</span>
-                <span>50%</span>
-                <span>0%</span>
-              </div>
-            )}
+              {/* Actual S-Curve End Point */}
+              {showSCurve && chartData.actualEndPoint && (
+                <div
+                  style={{
+                    left: `${chartData.actualEndPoint.x}%`,
+                    top: `${chartData.actualEndPoint.y}%`,
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#B8330A] border-2 border-white rounded-full shadow-xs pointer-events-none z-30"
+                />
+              )}
+
+              {/* Right Y-Axis % Gutter */}
+              {showSCurve && (
+                <div className="absolute -right-8 top-1 bottom-1 w-7 flex flex-col justify-between items-end text-[9px] font-bold text-[#73706B] pointer-events-none z-30">
+                  <span>100%</span>
+                  <span>50%</span>
+                  <span>0%</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
