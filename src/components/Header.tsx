@@ -29,7 +29,7 @@ export function Header({
         {/* Logo & Brand */}
         <div className="flex items-center gap-3.5">
           <img
-            src={`${import.meta.env.BASE_URL}logo-petative.png`}
+            src={`${import.meta.env.BASE_URL}logo-petative.svg`}
             alt="Petative Atelier"
             className="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0"
           />
