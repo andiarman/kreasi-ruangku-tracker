@@ -18,6 +18,7 @@ export function DailyLogModal({
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [image, setImage] = useState<string | null>(null);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -26,11 +27,42 @@ export function DailyLogModal({
       setTitle('');
       setDesc('');
       setImage(null);
+      setIsProcessingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const compressImage = (dataUrl: string): Promise<string> =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1400;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,9 +74,21 @@ export function DailyLogModal({
       return;
     }
 
+    setIsProcessingImage(true);
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      setImage((ev.target?.result as string) || null);
+    reader.onload = async (ev) => {
+      const rawDataUrl = (ev.target?.result as string) || null;
+      if (!rawDataUrl) {
+        setIsProcessingImage(false);
+        return;
+      }
+      const compressed = await compressImage(rawDataUrl);
+      setImage(compressed);
+      setIsProcessingImage(false);
+    };
+    reader.onerror = () => {
+      setIsProcessingImage(false);
+      onShowToast('Gagal membaca file foto.', 'error');
     };
     reader.readAsDataURL(file);
   };
@@ -158,9 +202,10 @@ export function DailyLogModal({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-popCoral text-white font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
+              disabled={isProcessingImage}
+              className="px-4 py-2 bg-popCoral text-white font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60"
             >
-              Unggah Foto &amp; Log
+              {isProcessingImage ? 'Memproses Foto...' : 'Unggah Foto & Log'}
             </button>
           </div>
         </form>

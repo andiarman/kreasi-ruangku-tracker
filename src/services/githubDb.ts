@@ -4,20 +4,13 @@ const DATA_FILE_PATH = 'public/data.json';
 
 function utf8ToBase64(str: string): string {
   const bytes = new TextEncoder().encode(str);
+  const chunkSize = 0x8000;
   let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
   }
   return btoa(binary);
-}
-
-function base64ToUtf8(base64: string): string {
-  const binary = atob(base64.replace(/\s/g, ''));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
 }
 
 function validatePayload(data: unknown): data is DatabasePayload {
@@ -31,15 +24,16 @@ function validatePayload(data: unknown): data is DatabasePayload {
 }
 
 /**
- * Fetch live data from GitHub Contents API (no CDN cache delay),
- * falling back to raw GitHub URL and finally the static bundled ./data.json.
+ * Fetch live data from GitHub Contents API using raw media type
+ * (supports files > 1MB up to 100MB without base64 truncation),
+ * falling back to the static bundled ./data.json.
  */
 export async function fetchDatabaseFromGitHub(
   config: GitHubSyncConfig
 ): Promise<DatabasePayload | null> {
   const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(config.branch)}&t=${Date.now()}`;
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: 'application/vnd.github.raw+json',
   };
   if (config.token) {
     headers.Authorization = `Bearer ${config.token}`;
@@ -48,11 +42,8 @@ export async function fetchDatabaseFromGitHub(
   try {
     const res = await fetch(apiUrl, { headers, cache: 'no-store' });
     if (res.ok) {
-      const json = (await res.json()) as { content?: string };
-      if (json.content) {
-        const parsed = JSON.parse(base64ToUtf8(json.content));
-        if (validatePayload(parsed)) return parsed;
-      }
+      const parsed = await res.json();
+      if (validatePayload(parsed)) return parsed;
     }
   } catch {
     // Fall through to static data.json
