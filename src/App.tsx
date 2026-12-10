@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import { MascotBanner } from './components/MascotBanner';
 import { MilestonesSection } from './components/MilestonesSection';
 import { ProjectHeaderCard } from './components/ProjectHeaderCard';
+import { ProjectScheduleChart } from './components/ProjectScheduleChart';
 import { Toast } from './components/Toast';
 import { AdminLoginModal } from './components/modals/AdminLoginModal';
 import { AdminSettingsModal } from './components/modals/AdminSettingsModal';
@@ -689,6 +690,11 @@ export function App() {
               project={fallbackProject}
               milestones={fallbackMilestones}
               logs={fallbackLogs}
+            />
+
+            <ProjectScheduleChart
+              project={fallbackProject}
+              milestones={fallbackMilestones}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
