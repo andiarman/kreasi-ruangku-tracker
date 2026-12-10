@@ -619,7 +619,20 @@ export function App() {
   const fallbackLogs = activeDoc?.logs || DEFAULT_LOGS;
 
   return (
-    <>
+    <div className="relative min-h-screen flex flex-col justify-between">
+      {/* Subtle Zoomed Architectural Logo Watermark Background */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none"
+      >
+        <img
+          src={`${import.meta.env.BASE_URL}logo-watermark.svg`}
+          alt=""
+          className="absolute -bottom-32 -right-32 md:-bottom-48 md:-right-40 w-[560px] md:w-[860px] lg:w-[1020px] h-auto opacity-[0.06]"
+        />
+      </div>
+
+      <div className="relative z-10 flex flex-col justify-between flex-grow">
       <Header
         mode={canEdit ? 'admin' : 'client'}
         isAdminLoggedIn={isAdminLoggedIn}
@@ -763,7 +776,8 @@ export function App() {
       />
 
       <Toast toast={toast} />
-    </>
+      </div>
+    </div>
   );
 }
 
