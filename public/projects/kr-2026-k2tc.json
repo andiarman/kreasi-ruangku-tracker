@@ -1,0 +1,63 @@
+{
+  "id": "kr-2026-k2tc",
+  "code": "#KR-2026-K2TC",
+  "type": "123",
+  "project": {
+    "title": "123",
+    "address": "123",
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-10",
+    "pm": "123"
+  },
+  "milestones": [
+    {
+      "icon": "📐",
+      "title": "1. Perencanaan, Desain & Survey",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "01 Feb - 10 Feb",
+      "desc": "Pengukuran lokasi, layout 3D interior, persetujuan material & cetak biru."
+    },
+    {
+      "icon": "🔨",
+      "title": "2. Pembongkaran & Pembersihan Structure",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "11 Feb - 20 Feb",
+      "desc": "Pembongkaran sekat lama, keramik kusam, dan pembersihan puing bangunan."
+    },
+    {
+      "icon": "🧱",
+      "title": "3. Pekerjaan Struktur & Pasang Dinding",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "21 Feb - 15 Mar",
+      "desc": "Peninggian plafon, peninggian lantai area dapur, dan pasang hebel baru."
+    },
+    {
+      "icon": "⚡",
+      "title": "4. Instalasi Listrik, Pipa & AC",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "16 Mar - 05 Apr",
+      "desc": "Jalur kabel baru, titik lampu downlight, dan sistem perpipaan air bersih/kotor."
+    },
+    {
+      "icon": "🎨",
+      "title": "5. Finishing, Pengecatan & Keramik",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "06 Apr - 25 Apr",
+      "desc": "Plamir dinding, pasang keramik granite 60x60, dan cat dinding Nippon Paint."
+    },
+    {
+      "icon": "🛋️",
+      "title": "6. Pemasangan Interior & Custom Furniture",
+      "status": "Belum Dimulai",
+      "progress": 0,
+      "target": "26 Apr - 15 Mei",
+      "desc": "Pemasangan Kitchen Set, Wardrobe master bedroom, & lampu gantung hias."
+    }
+  ],
+  "logs": []
+}
