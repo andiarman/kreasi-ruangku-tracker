@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-popYellow: #FFDE59;
+  --color-popCoral: #FF6767;
+  --color-popMint: #7EFFC5;
+  --color-popBlue: #54A0FF;
+  --color-popPurple: #C56CF0;
+  --color-navyDark: #1E293B;
+  --color-creamBg: #FAF7F2;
+
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-cute: "Fredoka", cursive;
+
+  --shadow-neo: 4px 4px 0px 0px #1E293B;
+  --shadow-neo-lg: 6px 6px 0px 0px #1E293B;
+  --shadow-neo-sm: 2px 2px 0px 0px #1E293B;
+  --shadow-neo-hover: 2px 2px 0px 0px #1E293B;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background-color: #FAF7F2;
+  color: #1E293B;
+}
+
+.font-cute {
+  font-family: "Fredoka", cursive;
+}
+
+/* Custom Neo Border */
+.neo-border {
+  border: 3px solid #1E293B;
+}
+
+.neo-border-sm {
+  border: 2px solid #1E293B;
+}
+
+/* Bounce Animation on Hover */
+.hover-bounce {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hover-bounce:hover {
+  transform: translateY(-4px);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 4px;
+}
