@@ -8,6 +8,7 @@ export interface ProjectInfo {
   startDate: string;
   endDate: string;
   pm: string;
+  pmPhone?: string;
 }
 
 export interface Milestone {

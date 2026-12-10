@@ -637,6 +637,7 @@ export function App() {
       <Header
         mode={canEdit ? 'admin' : 'client'}
         isAdminLoggedIn={isAdminLoggedIn}
+        isClientPreview={isClientPreview}
         isSyncing={isSyncing}
         hasGitHubToken={Boolean(githubConfig.token)}
         onModeChange={handleModeChange}
@@ -717,7 +718,11 @@ export function App() {
               />
             </div>
 
-            <ClientReactionBar projectTitle={fallbackProject.title} />
+            <ClientReactionBar
+              projectTitle={fallbackProject.title}
+              pmName={fallbackProject.pm}
+              pmPhone={fallbackProject.pmPhone}
+            />
           </>
         )}
       </main>
@@ -726,6 +731,19 @@ export function App() {
         <p>
           &copy; 2026 Petative Atelier &bull; Architecture &amp; Interior
           Project Tracker
+          {!isAdminLoggedIn && (
+            <>
+              {' '}
+              &bull;{' '}
+              <button
+                type="button"
+                onClick={() => setIsLoginModalOpen(true)}
+                className="underline hover:text-[#B8330A] cursor-pointer"
+              >
+                Admin
+              </button>
+            </>
+          )}
         </p>
       </footer>
 

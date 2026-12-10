@@ -16,6 +16,7 @@ const emptyProject: ProjectInfo = {
   startDate: '',
   endDate: '',
   pm: '',
+  pmPhone: '+62 822-3755-4346',
 };
 
 export function ProjectModal({
@@ -122,18 +123,32 @@ export function ProjectModal({
               />
             </div>
           </div>
-          <div>
-            <label className="font-bold block mb-1">
-              Penanggung Jawab (PM)
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="Nama Project Manager"
-              value={form.pm}
-              onChange={(e) => setForm({ ...form, pm: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className="font-bold block mb-1">
+                Penanggung Jawab (PM)
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Nama Project Manager"
+                value={form.pm}
+                onChange={(e) => setForm({ ...form, pm: e.target.value })}
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="font-bold block mb-1">
+                No. WhatsApp PM
+              </label>
+              <input
+                type="text"
+                placeholder="misal: +62 822-3755-4346"
+                value={form.pmPhone || ''}
+                onChange={(e) => setForm({ ...form, pmPhone: e.target.value })}
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
+              />
+            </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button

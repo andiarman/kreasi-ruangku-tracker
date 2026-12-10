@@ -49,6 +49,7 @@ export const DEFAULT_PROJECT: ProjectInfo = {
   startDate: '2026-02-01',
   endDate: '2026-05-15',
   pm: 'Ir. Budi Santoso',
+  pmPhone: '+62 822-3755-4346',
 };
 
 export const DEFAULT_MILESTONES: Milestone[] = [

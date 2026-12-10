@@ -3,6 +3,7 @@
 interface HeaderProps {
   mode: ViewMode;
   isAdminLoggedIn: boolean;
+  isClientPreview: boolean;
   isSyncing: boolean;
   hasGitHubToken: boolean;
   onModeChange: (mode: ViewMode) => void;
@@ -15,6 +16,7 @@ interface HeaderProps {
 export function Header({
   mode,
   isAdminLoggedIn,
+  isClientPreview,
   isSyncing,
   hasGitHubToken,
   onModeChange,
@@ -60,40 +62,38 @@ export function Header({
             </span>
           </button>
 
-          <div className="flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-sm">
-            <span className="text-[11px] font-semibold px-2 text-[#73706B] hidden sm:inline">
-              Mode:
-            </span>
-            <button
-              type="button"
-              onClick={() => onModeChange('client')}
-              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
-                mode === 'client'
-                  ? 'bg-white text-[#B8330A] border border-[#E6DED5] shadow-sm'
-                  : 'text-[#73706B] hover:text-[#2E2D2C]'
-              }`}
-            >
-              <i className="fa-solid fa-user text-[11px]" /> Mode Klien
-            </button>
-            <button
-              type="button"
-              onClick={() => onModeChange('admin')}
-              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
-                mode === 'admin'
-                  ? 'bg-[#B8330A] text-white shadow-sm'
-                  : 'text-[#73706B] hover:text-[#2E2D2C]'
-              }`}
-            >
-              <i
-                className={`fa-solid ${
-                  isAdminLoggedIn ? 'fa-user-gear' : 'fa-lock'
-                } text-[11px]`}
-              />{' '}
-              Mode Kontraktor (Admin)
-            </button>
-          </div>
+          {isAdminLoggedIn && !isClientPreview && (
+            <div className="flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-sm">
+              <span className="text-[11px] font-semibold px-2 text-[#73706B] hidden sm:inline">
+                Mode:
+              </span>
+              <button
+                type="button"
+                onClick={() => onModeChange('client')}
+                className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                  mode === 'client'
+                    ? 'bg-white text-[#B8330A] border border-[#E6DED5] shadow-sm'
+                    : 'text-[#73706B] hover:text-[#2E2D2C]'
+                }`}
+              >
+                <i className="fa-solid fa-user text-[11px]" /> Mode Klien
+              </button>
+              <button
+                type="button"
+                onClick={() => onModeChange('admin')}
+                className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                  mode === 'admin'
+                    ? 'bg-[#B8330A] text-white shadow-sm'
+                    : 'text-[#73706B] hover:text-[#2E2D2C]'
+                }`}
+              >
+                <i className="fa-solid fa-user-gear text-[11px]" /> Mode
+                Kontraktor (Admin)
+              </button>
+            </div>
+          )}
 
-          {isAdminLoggedIn && mode === 'admin' && (
+          {isAdminLoggedIn && mode === 'admin' && !isClientPreview && (
             <div className="flex items-center gap-2">
               <button
                 type="button"
