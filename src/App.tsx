@@ -117,6 +117,7 @@ export function App() {
   );
 
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isClientPreview, setIsClientPreview] = useState(false);
   const [mascotMessage, setMascotMessage] = useState(INITIAL_MASCOT_MESSAGE);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -142,6 +143,8 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
 
   const canEdit = mode === 'admin' && isAdminLoggedIn;
+  const effectiveViewMode: ViewMode =
+    canEdit && !isClientPreview ? 'admin' : 'client';
 
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
     if (toastTimerRef.current) {
@@ -341,6 +344,7 @@ export function App() {
 
   const handleAdminLogout = () => {
     setIsAdminLoggedIn(false);
+    setIsClientPreview(false);
     try {
       sessionStorage.removeItem(STORAGE_KEY_ADMIN_SESSION);
     } catch {
@@ -641,11 +645,16 @@ export function App() {
           <AdminProjectBar
             projects={projectsIndex}
             activeProjectId={activeProjectId}
+            activeProjectTitle={fallbackProject.title}
+            isClientPreview={isClientPreview}
             onSelectProject={handleSelectAdminProject}
             onNewProject={() =>
               setProjectModalState({ open: true, mode: 'create' })
             }
             onCopyClientLink={() => void handleCopyClientLink()}
+            onToggleClientPreview={() =>
+              setIsClientPreview((prev) => !prev)
+            }
             onDeleteProject={() => void handleDeleteCurrentProject()}
           />
         )}
@@ -664,9 +673,9 @@ export function App() {
               projectType={activeDoc.type}
               project={fallbackProject}
               milestones={fallbackMilestones}
-              mode={canEdit ? 'admin' : 'client'}
+              mode={effectiveViewMode}
               onEditProject={() => {
-                if (canEdit)
+                if (canEdit && !isClientPreview)
                   setProjectModalState({ open: true, mode: 'edit' });
               }}
             />
@@ -679,7 +688,7 @@ export function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <MilestonesSection
                 milestones={fallbackMilestones}
-                mode={canEdit ? 'admin' : 'client'}
+                mode={effectiveViewMode}
                 onAdd={handleOpenAddMilestone}
                 onEdit={handleOpenEditMilestone}
                 onDelete={handleDeleteMilestone}
@@ -687,9 +696,9 @@ export function App() {
 
               <DailyLogsSection
                 logs={fallbackLogs}
-                mode={canEdit ? 'admin' : 'client'}
+                mode={effectiveViewMode}
                 onAddLog={() => {
-                  if (canEdit) setIsLogModalOpen(true);
+                  if (canEdit && !isClientPreview) setIsLogModalOpen(true);
                 }}
                 onDeleteLog={handleDeleteDailyLog}
                 onOpenLightbox={(url, caption) => setLightbox({ url, caption })}

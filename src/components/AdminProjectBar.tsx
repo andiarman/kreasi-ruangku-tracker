@@ -3,20 +3,56 @@ import type { ProjectSummary } from '../types';
 interface AdminProjectBarProps {
   projects: ProjectSummary[];
   activeProjectId: string;
+  activeProjectTitle: string;
+  isClientPreview: boolean;
   onSelectProject: (projectId: string) => void;
   onNewProject: () => void;
   onCopyClientLink: () => void;
+  onToggleClientPreview: () => void;
   onDeleteProject: () => void;
 }
 
 export function AdminProjectBar({
   projects,
   activeProjectId,
+  activeProjectTitle,
+  isClientPreview,
   onSelectProject,
   onNewProject,
   onCopyClientLink,
+  onToggleClientPreview,
   onDeleteProject,
 }: AdminProjectBarProps) {
+  if (isClientPreview) {
+    return (
+      <section className="bg-popMint/50 neo-border rounded-2xl p-3 md:p-4 shadow-neo flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs md:text-sm font-bold text-navyDark text-center sm:text-left">
+          <span className="text-lg">👁️</span>
+          <span>
+            Mode Preview Klien — Menampilkan tampilan yang dilihat klien untuk{' '}
+            <span className="underline">{activeProjectTitle}</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onCopyClientLink}
+            className="bg-popYellow hover:brightness-95 text-navyDark neo-border-sm px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <i className="fa-solid fa-link" /> Salin Link Klien
+          </button>
+          <button
+            type="button"
+            onClick={onToggleClientPreview}
+            className="bg-navyDark hover:bg-popCoral text-white neo-border-sm px-3.5 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
+          >
+            <i className="fa-solid fa-arrow-left" /> Kembali ke Edit Admin
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="bg-popBlue/20 neo-border rounded-2xl p-3 md:p-4 shadow-neo flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-grow">
@@ -43,6 +79,14 @@ export function AdminProjectBar({
           className="bg-popMint hover:brightness-95 text-navyDark neo-border-sm px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer"
         >
           <i className="fa-solid fa-plus" /> Proyek Baru
+        </button>
+        <button
+          type="button"
+          onClick={onToggleClientPreview}
+          className="bg-popPurple text-white hover:brightness-95 neo-border-sm px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer"
+          title="Lihat tampilan proyek ini persis seperti yang dilihat klien"
+        >
+          <i className="fa-solid fa-eye" /> Preview Klien
         </button>
         <button
           type="button"
