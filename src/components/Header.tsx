@@ -7,6 +7,7 @@ interface HeaderProps {
   hasGitHubToken: boolean;
   onModeChange: (mode: ViewMode) => void;
   onRefreshData: () => void;
+  onSyncToGitHub: () => void;
   onOpenSettings: () => void;
   onLogout: () => void;
 }
@@ -18,6 +19,7 @@ export function Header({
   hasGitHubToken,
   onModeChange,
   onRefreshData,
+  onSyncToGitHub,
   onOpenSettings,
   onLogout,
 }: HeaderProps) {
@@ -93,10 +95,22 @@ export function Header({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={onSyncToGitHub}
+                disabled={isSyncing}
+                className="bg-popMint hover:brightness-95 text-navyDark neo-border px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
+                title="Kirim & update semua perubahan ke website (GitHub)"
+              >
+                <i
+                  className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}
+                />
+                <span>{isSyncing ? 'Mengupdate...' : 'Update Website'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={onOpenSettings}
                 className={`neo-border px-3 py-2 rounded-xl text-xs font-bold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition ${
                   hasGitHubToken
-                    ? 'bg-popMint text-navyDark hover:brightness-95'
+                    ? 'bg-white text-navyDark hover:bg-popPurple hover:text-white'
                     : 'bg-white text-navyDark hover:bg-popPurple hover:text-white'
                 }`}
                 title="Pengaturan Database GitHub & Akun Admin"

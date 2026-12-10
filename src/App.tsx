@@ -333,6 +333,15 @@ export function App() {
     }
   };
 
+  const handleManualSyncToGitHub = () => {
+    if (!canEdit) return;
+    void syncToGitHub(
+      { project, milestones, logs },
+      'Manual update dashboard via Admin button',
+      'Website berhasil diupdate'
+    );
+  };
+
   const isUsingDefaultCreds =
     adminCreds.username === DEFAULT_ADMIN_CREDS.username &&
     adminCreds.password === DEFAULT_ADMIN_CREDS.password;
@@ -346,6 +355,7 @@ export function App() {
         hasGitHubToken={Boolean(githubConfig.token)}
         onModeChange={handleModeChange}
         onRefreshData={() => void loadFromGitHub(true)}
+        onSyncToGitHub={handleManualSyncToGitHub}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onLogout={handleAdminLogout}
       />
