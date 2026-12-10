@@ -76,24 +76,39 @@ export function CameraCaptureModal({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: mode,
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-          audio: false,
-        });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: mode,
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+            audio: false,
+          });
+        } catch {
+          // Fallback for desktop webcams that reject facingMode/resolution constraints
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+        }
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          await videoRef.current.play();
+          try {
+            await videoRef.current.play();
+          } catch {
+            // Autoplay with muted+playsInline may still start via onLoadedMetadata
+          }
           setIsReady(true);
         }
-      } catch {
-        setCameraError(
-          'Tidak dapat mengakses kamera. Pastikan izin kamera di browser sudah diaktifkan.'
-        );
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.name === 'NotAllowedError'
+            ? 'Izin kamera ditolak. Klik ikon gembok/kamera di address bar browser lalu izinkan kamera.'
+            : 'Kamera tidak terdeteksi atau sedang dipakai aplikasi lain.';
+        setCameraError(msg);
       }
     },
     [stopStream]
@@ -299,6 +314,8 @@ export function CameraCaptureModal({
                 playsInline
                 muted
                 autoPlay
+                onLoadedMetadata={() => setIsReady(true)}
+                onCanPlay={() => setIsReady(true)}
                 className="w-full h-full object-cover"
               />
 
