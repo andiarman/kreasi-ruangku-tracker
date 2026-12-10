@@ -1,5 +1,4 @@
 import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
 import type { ProjectDocument } from '../types';
 import { calculateDurationDays, formatDateNice } from '../utils/format';
 
@@ -172,13 +171,7 @@ export async function exportProjectToPdf(
   )}`;
   const igUrl = 'https://www.instagram.com/petative_atelier/';
 
-  const baseUrl =
-    typeof window !== 'undefined' && window.location.origin.startsWith('http')
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://andiarman.github.io/kreasi-ruangku-tracker/';
-  const projectWebUrl = `${baseUrl}?project=${encodeURIComponent(projectDoc.id)}`;
-
-  const [logoPng, watermarkPng, qrDataUrl] = await Promise.all([
+  const [logoPng, watermarkPng] = await Promise.all([
     loadImageForPdf(
       `${import.meta.env.BASE_URL}logo-petative.svg`,
       256,
@@ -191,11 +184,6 @@ export async function exportProjectToPdf(
       'image/png',
       0.075
     ),
-    QRCode.toDataURL(projectWebUrl, {
-      width: 300,
-      margin: 1,
-      color: { dark: '#2E2D2C', light: '#FFFFFF' },
-    }).catch(() => null),
   ]);
 
   const addPageHeader = (subtitle: string) => {
@@ -261,22 +249,18 @@ export async function exportProjectToPdf(
     );
   };
 
-  // ==================== PAGE 1: OVERVIEW, QR VERIFICATION, CHART & MILESTONES ====================
+  // ==================== PAGE 1: OVERVIEW, CHART & MILESTONES ====================
   addPageHeader('Laporan Arsip Proyek');
   let y = 24.5;
-
-  // Reserve right column on top block for QR Code Verification Box
-  const qrBoxW = qrDataUrl ? 34 : 0;
-  const infoTextW = qrDataUrl ? contentW - qrBoxW - 5 : contentW;
 
   // Category Pill
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7.5);
-  const badgeLines = pdf.splitTextToSize(cleanType, infoTextW - 8) as string[];
+  const badgeLines = pdf.splitTextToSize(cleanType, contentW - 8) as string[];
   const badgeW =
     badgeLines.length === 1
-      ? Math.min(infoTextW, pdf.getTextWidth(badgeLines[0]) + 7)
-      : infoTextW;
+      ? Math.min(contentW, pdf.getTextWidth(badgeLines[0]) + 7)
+      : contentW;
   const badgeH = 3.2 + badgeLines.length * 3.4;
   pdf.setFillColor(245, 223, 211);
   pdf.setDrawColor(230, 199, 181);
@@ -284,50 +268,20 @@ export async function exportProjectToPdf(
   pdf.setTextColor(143, 38, 7);
   pdf.text(badgeLines, margin + 3.5, y + 4.3);
 
-  let infoY = y + badgeH + 6.5;
+  y += badgeH + 6.5;
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(15);
   pdf.setTextColor(46, 45, 44);
-  const titleLines = pdf.splitTextToSize(cleanTitle, infoTextW) as string[];
-  pdf.text(titleLines, margin, infoY);
-  infoY += titleLines.length * 5.8;
+  const titleLines = pdf.splitTextToSize(cleanTitle, contentW) as string[];
+  pdf.text(titleLines, margin, y);
+  y += titleLines.length * 5.8;
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8.5);
   pdf.setTextColor(115, 112, 107);
-  const addrLines = pdf.splitTextToSize(cleanAddress, infoTextW) as string[];
-  pdf.text(addrLines, margin, infoY);
-  infoY += addrLines.length * 4 + 2;
-
-  // Draw QR Code Verification Card on the right side
-  let qrBottomY = y;
-  if (qrDataUrl) {
-    const qrX = pageW - margin - qrBoxW;
-    const qrBoxH = 38;
-    pdf.setFillColor(255, 255, 255);
-    pdf.setDrawColor(221, 91, 43);
-    pdf.rect(qrX, y, qrBoxW, qrBoxH, 'FD');
-
-    pdf.addImage(qrDataUrl, 'PNG', qrX + 4, y + 2.5, 26, 26);
-
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(6.2);
-    pdf.setTextColor(184, 51, 10);
-    pdf.text('VERIFIKASI ONLINE', qrX + qrBoxW / 2, y + 31.8, {
-      align: 'center',
-    });
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(5.6);
-    pdf.setTextColor(115, 112, 107);
-    pdf.text('Scan QR / Klik', qrX + qrBoxW / 2, y + 35.4, {
-      align: 'center',
-    });
-
-    pdf.link(qrX, y, qrBoxW, qrBoxH, { url: projectWebUrl });
-    qrBottomY = y + qrBoxH + 2;
-  }
-
-  y = Math.max(infoY, qrBottomY) + 1;
+  const addrLines = pdf.splitTextToSize(cleanAddress, contentW) as string[];
+  pdf.text(addrLines, margin, y);
+  y += addrLines.length * 4 + 2.5;
 
   // 4 Metadata Boxes
   const durationDays = calculateDurationDays(project.startDate, project.endDate);
