@@ -29,24 +29,24 @@ export function Header({
     <header className="max-w-6xl mx-auto w-full mb-6">
       <div className="bg-white border border-[#E6DED5] px-4 py-3.5 md:px-6 md:py-4 rounded-md shadow-neo flex flex-col md:flex-row justify-between items-center gap-4">
         {/* Logo & Brand */}
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
           <img
             src={`${import.meta.env.BASE_URL}logo-petative.svg`}
             alt="Petative Atelier"
-            className="w-11 h-11 rounded-sm object-cover shadow-sm shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-sm object-cover shadow-sm shrink-0"
           />
           <div>
-            <h1 className="font-sans text-lg md:text-xl font-bold tracking-[0.04em] text-[#1E1E1E] leading-tight uppercase">
+            <h1 className="font-sans text-base sm:text-lg md:text-xl font-bold tracking-[0.04em] text-[#1E1E1E] leading-tight uppercase">
               PETATIVE ATELIER
             </h1>
-            <p className="font-sans text-xs font-medium tracking-[0.01em] text-[#57544F] text-center md:text-left">
+            <p className="font-sans text-[11px] sm:text-xs font-medium tracking-[0.01em] text-[#57544F] text-left">
               Architecture &amp; Interior
             </p>
           </div>
         </div>
 
         {/* Mode Switcher (Admin / Client) + Sync & Admin Controls */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
           <button
             type="button"
             onClick={onRefreshData}
@@ -57,9 +57,7 @@ export function Header({
             <i
               className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin text-[#B8330A]' : 'fa-rotate text-[#73706B]'}`}
             />
-            <span className="hidden sm:inline">
-              {isSyncing ? 'Sinkronisasi...' : 'Refresh'}
-            </span>
+            <span>{isSyncing ? 'Sinkronisasi...' : 'Refresh'}</span>
           </button>
 
           {isAdminLoggedIn && !isClientPreview && (

@@ -110,8 +110,8 @@ export function DailyLogsSection({
         </div>
       </div>
 
-      {/* Log Feed Container */}
-      <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
+      {/* Log Feed Container (natural page scroll on mobile, fixed scrollable box on desktop) */}
+      <div className="space-y-4 lg:max-h-[600px] lg:overflow-y-auto lg:pr-1">
         {filteredLogs.length === 0 ? (
           <div className="text-center py-8 text-[#73706B] bg-[#F6F4EF] rounded-md border border-[#E6DED5]">
             <span className="text-3xl block mb-1">📷</span>
@@ -164,7 +164,7 @@ export function DailyLogsSection({
                     <a
                       href={log.image}
                       download={`dokumentasi_${log.date}.jpg`}
-                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-2.5 py-1 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1 backdrop-blur-xs"
+                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-3 py-1.5 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1 backdrop-blur-xs"
                       title="Unduh Foto"
                     >
                       <i className="fa-solid fa-download text-[#B8330A]" /> Unduh
@@ -172,7 +172,7 @@ export function DailyLogsSection({
                     <button
                       type="button"
                       onClick={() => onOpenLightbox(log.image!, log.title)}
-                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-2 py-1 rounded-sm text-xs font-semibold shadow-sm cursor-pointer backdrop-blur-xs"
+                      className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-2.5 py-1.5 rounded-sm text-xs font-semibold shadow-sm cursor-pointer backdrop-blur-xs"
                     >
                       <i className="fa-solid fa-expand" />
                     </button>

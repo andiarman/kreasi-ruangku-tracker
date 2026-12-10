@@ -315,7 +315,7 @@ export function ProjectScheduleChart({
         </div>
 
         {/* View Toggle */}
-        <div className="flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-sm self-start sm:self-auto">
+        <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-sm w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setViewMode('combined')}
@@ -383,12 +383,18 @@ export function ProjectScheduleChart({
         )}
       </div>
 
+      {/* Mobile Horizontal Scroll Hint */}
+      <p className="sm:hidden text-[11px] font-medium text-[#73706B] flex items-center justify-center gap-1.5 bg-[#F6F4EF] border border-[#E6DED5] py-1 rounded-sm">
+        <i className="fa-solid fa-arrows-left-right text-[#B8330A]" />
+        Geser grafik ke samping untuk melihat jadwal lengkap
+      </p>
+
       {/* Time Schedule + S-Curve Table/Grid */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[680px] border border-[#E6DED5] rounded-sm bg-[#F6F4EF]/50 flex">
+      <div className="overflow-x-auto -mx-1 px-1">
+        <div className="min-w-[640px] border border-[#E6DED5] rounded-sm bg-[#F6F4EF]/50 flex">
           {/* Left Column: Stage Names (always clear, never overlaps bars) */}
           {showGantt && (
-            <div className="w-56 md:w-64 shrink-0 border-r border-[#E6DED5] bg-white">
+            <div className="w-44 sm:w-56 md:w-64 shrink-0 border-r border-[#E6DED5] bg-white">
               <div className="h-8 px-3 border-b border-[#E6DED5] flex items-center text-[10px] font-bold uppercase tracking-wider text-[#73706B] bg-[#F6F4EF]">
                 Tahapan Pekerjaan
               </div>

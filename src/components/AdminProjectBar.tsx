@@ -81,18 +81,18 @@ export function AdminProjectBar({
         </select>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={onNewProject}
-          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-3 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition"
         >
           <i className="fa-solid fa-plus" /> Proyek Baru
         </button>
         <button
           type="button"
           onClick={onToggleClientPreview}
-          className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
           title="Lihat tampilan proyek ini persis seperti yang dilihat klien"
         >
           <i className="fa-solid fa-eye" /> Preview Klien
@@ -100,16 +100,16 @@ export function AdminProjectBar({
         <button
           type="button"
           onClick={onCopyClientLink}
-          className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
           title="Salin link khusus proyek ini untuk dibagikan ke klien"
         >
-          <i className="fa-solid fa-link" /> Salin Link Klien
+          <i className="fa-solid fa-link" /> Salin Link
         </button>
         <button
           type="button"
           onClick={onExportPdf}
           disabled={isExportingPdf}
-          className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
+          className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition disabled:opacity-60"
           title="Unduh arsip proyek menjadi PDF interaktif sebelum dihapus"
         >
           <i
@@ -121,7 +121,7 @@ export function AdminProjectBar({
           <button
             type="button"
             onClick={onDeleteProject}
-            className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+            className="col-span-2 sm:col-span-1 bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
             title="Hapus proyek yang sedang dipilih"
           >
             <i className="fa-solid fa-trash" /> Hapus

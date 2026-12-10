@@ -50,10 +50,10 @@ export function ProjectHeaderCard({
               ID Proyek: {projectCode}
             </span>
           </div>
-          <h2 className="font-cute text-3xl md:text-4xl font-bold text-[#B8330A] mb-1.5">
+          <h2 className="font-cute text-2xl sm:text-3xl md:text-4xl font-bold text-[#B8330A] mb-1.5">
             {project.title}
           </h2>
-          <p className="text-[#73706B] text-sm flex items-center gap-2 font-medium">
+          <p className="text-[#73706B] text-xs sm:text-sm flex items-center gap-2 font-medium">
             <i className="fa-solid fa-location-dot text-[#DD5B2B]" />{' '}
             {project.address}
           </p>
@@ -61,11 +61,11 @@ export function ProjectHeaderCard({
 
         {/* Admin Edit Project Info Trigger */}
         {mode === 'admin' && (
-          <div>
+          <div className="w-full lg:w-auto">
             <button
               type="button"
               onClick={onEditProject}
-              className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white font-semibold text-xs px-4 py-2.5 rounded-sm shadow-sm flex items-center gap-2 cursor-pointer transition"
+              className="w-full lg:w-auto justify-center bg-[#3F3F40] hover:bg-[#2E2D2C] text-white font-semibold text-xs px-4 py-2.5 rounded-sm shadow-sm flex items-center gap-2 cursor-pointer transition"
             >
               <i className="fa-solid fa-pen-to-square" /> Edit Info Proyek
             </button>
@@ -129,28 +129,28 @@ export function ProjectHeaderCard({
       </div>
 
       {/* Quick Stats Cards */}
-      <div className="grid grid-cols-3 gap-3 mt-6">
-        <div className="bg-[#B8330A] text-white p-3.5 rounded-md text-center shadow-sm">
-          <span className="font-cute text-2xl md:text-3xl font-bold block">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6">
+        <div className="bg-[#B8330A] text-white p-2.5 sm:p-3.5 rounded-md text-center shadow-sm">
+          <span className="font-cute text-xl sm:text-2xl md:text-3xl font-bold block">
             {completedCount}
           </span>
-          <span className="text-[11px] md:text-xs font-semibold text-white/90 uppercase tracking-wide">
+          <span className="text-[10px] sm:text-[11px] md:text-xs font-semibold text-white/90 uppercase tracking-wide leading-tight block mt-0.5">
             Tahapan Selesai
           </span>
         </div>
-        <div className="bg-[#DD5B2B] text-white p-3.5 rounded-md text-center shadow-sm">
-          <span className="font-cute text-2xl md:text-3xl font-bold block">
+        <div className="bg-[#DD5B2B] text-white p-2.5 sm:p-3.5 rounded-md text-center shadow-sm">
+          <span className="font-cute text-xl sm:text-2xl md:text-3xl font-bold block">
             {inProgressCount}
           </span>
-          <span className="text-[11px] md:text-xs font-semibold text-white/90 uppercase tracking-wide">
+          <span className="text-[10px] sm:text-[11px] md:text-xs font-semibold text-white/90 uppercase tracking-wide leading-tight block mt-0.5">
             Sedang Berjalan
           </span>
         </div>
-        <div className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] p-3.5 rounded-md text-center">
-          <span className="font-cute text-2xl md:text-3xl font-bold block">
+        <div className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] p-2.5 sm:p-3.5 rounded-md text-center">
+          <span className="font-cute text-xl sm:text-2xl md:text-3xl font-bold block">
             {pendingCount}
           </span>
-          <span className="text-[11px] md:text-xs font-semibold uppercase tracking-wide">
+          <span className="text-[10px] sm:text-[11px] md:text-xs font-semibold uppercase tracking-wide leading-tight block mt-0.5">
             Belum Dimulai
           </span>
         </div>

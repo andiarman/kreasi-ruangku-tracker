@@ -51,8 +51,8 @@ export function ProjectModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white neo-border rounded-md p-6 shadow-neo-lg max-w-md w-full space-y-4">
+    <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white neo-border rounded-md p-5 sm:p-6 shadow-neo-lg max-w-md w-full space-y-4 max-h-[90vh] overflow-y-auto my-auto">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold">
             {mode === 'create' ? 'Buat Proyek Baru' : 'Edit Informasi Proyek'}

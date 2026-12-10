@@ -65,7 +65,7 @@ export function MilestonesSection({
                 key={`${ms.title}-${index}`}
                 className="bg-[#F6F4EF]/75 hover:bg-white border border-[#E6DED5] p-4 rounded-md space-y-2.5 hover-bounce"
               >
-                <div className="flex justify-between items-start gap-2">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2.5">
                   <div className="flex items-center gap-2.5">
                     <span className="w-9 h-9 rounded-sm bg-white border border-[#E6DED5] flex items-center justify-center text-lg shrink-0 shadow-xs">
                       {ms.icon || '🛠️'}
@@ -79,7 +79,7 @@ export function MilestonesSection({
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
                     <span
                       className={`font-semibold text-[11px] px-2.5 py-1 rounded-sm ${badgeStyle}`}
                     >

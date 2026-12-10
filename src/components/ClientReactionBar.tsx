@@ -41,12 +41,12 @@ export function ClientReactionBar({
         <span className="font-semibold text-[#2E2D2C]">{picLabel}</span>) secara
         langsung melalui WhatsApp atau kunjungi Instagram Petative Atelier.
       </p>
-      <div className="flex flex-wrap justify-center items-center gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-sm font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
+          className="w-full sm:w-auto justify-center bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-sm font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
         >
           <i className="fa-brands fa-whatsapp text-base" />
           <span>
@@ -57,7 +57,7 @@ export function ClientReactionBar({
           href={instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-5 py-2.5 rounded-sm font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
+          className="w-full sm:w-auto justify-center bg-[#B8330A] hover:bg-[#9A2A08] text-white px-5 py-2.5 rounded-sm font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
         >
           <i className="fa-brands fa-instagram text-base" />
           <span>Instagram (@petative_atelier)</span>
