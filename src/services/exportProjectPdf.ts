@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import QRCode from 'qrcode';
 import type { ProjectDocument } from '../types';
 import { calculateDurationDays, formatDateNice } from '../utils/format';
 
@@ -23,7 +24,8 @@ function normalizeWhatsAppDigits(rawPhone?: string): string {
 function loadImageForPdf(
   src: string,
   maxWidth = 1200,
-  format: 'image/jpeg' | 'image/png' = 'image/jpeg'
+  format: 'image/jpeg' | 'image/png' = 'image/jpeg',
+  alpha = 1
 ): Promise<{ dataUrl: string; width: number; height: number } | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -48,6 +50,7 @@ function loadImageForPdf(
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, w, h);
         }
+        ctx.globalAlpha = alpha;
         ctx.drawImage(img, 0, 0, w, h);
         resolve({
           dataUrl: canvas.toDataURL(format, 0.85),
@@ -139,7 +142,18 @@ function smoothstep(t: number): number {
 export async function exportProjectToPdf(
   projectDoc: ProjectDocument
 ): Promise<void> {
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  // Read-only PDF security: anyone can open & print, editing/copying is locked
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+    encryption: {
+      userPassword: '',
+      ownerPassword: `PA-${projectDoc.id}-${Date.now().toString(36)}`,
+      userPermissions: ['print'],
+    },
+  });
+
   const pageW = pdf.internal.pageSize.getWidth(); // 210mm
   const pageH = pdf.internal.pageSize.getHeight(); // 297mm
   const margin = 14;
@@ -158,17 +172,54 @@ export async function exportProjectToPdf(
   )}`;
   const igUrl = 'https://www.instagram.com/petative_atelier/';
 
-  const logoPng = await loadImageForPdf(
-    `${import.meta.env.BASE_URL}logo-petative.svg`,
-    256,
-    'image/png'
-  );
+  const baseUrl =
+    typeof window !== 'undefined' && window.location.origin.startsWith('http')
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://andiarman.github.io/kreasi-ruangku-tracker/';
+  const projectWebUrl = `${baseUrl}?project=${encodeURIComponent(projectDoc.id)}`;
+
+  const [logoPng, watermarkPng, qrDataUrl] = await Promise.all([
+    loadImageForPdf(
+      `${import.meta.env.BASE_URL}logo-petative.svg`,
+      256,
+      'image/png',
+      1
+    ),
+    loadImageForPdf(
+      `${import.meta.env.BASE_URL}logo-watermark.svg`,
+      900,
+      'image/png',
+      0.075
+    ),
+    QRCode.toDataURL(projectWebUrl, {
+      width: 300,
+      margin: 1,
+      color: { dark: '#2E2D2C', light: '#FFFFFF' },
+    }).catch(() => null),
+  ]);
 
   const addPageHeader = (subtitle: string) => {
+    // Warm Alabaster Canvas Background (matches website #F6F4EF)
+    pdf.setFillColor(246, 244, 239);
+    pdf.rect(0, 0, pageW, pageH, 'F');
+
+    // Full-page Zoomed & Slightly Cropped Logo Watermark at bottom-right (matches website)
+    if (watermarkPng) {
+      const wmSize = 165;
+      pdf.addImage(
+        watermarkPng.dataUrl,
+        'PNG',
+        pageW - 115,
+        pageH - 115,
+        wmSize,
+        wmSize
+      );
+    }
+
     pdf.setFillColor(184, 51, 10); // #B8330A
     pdf.rect(0, 0, pageW, 2.5, 'F');
 
-    pdf.setFillColor(246, 244, 239); // #F6F4EF
+    pdf.setFillColor(255, 255, 255);
     pdf.rect(0, 2.5, pageW, 17, 'F');
 
     pdf.setDrawColor(230, 222, 213);
@@ -210,18 +261,22 @@ export async function exportProjectToPdf(
     );
   };
 
-  // ==================== PAGE 1: OVERVIEW, CHART & MILESTONES ====================
+  // ==================== PAGE 1: OVERVIEW, QR VERIFICATION, CHART & MILESTONES ====================
   addPageHeader('Laporan Arsip Proyek');
   let y = 24.5;
 
-  // Category Pill (wraps cleanly if very long, never truncated)
+  // Reserve right column on top block for QR Code Verification Box
+  const qrBoxW = qrDataUrl ? 34 : 0;
+  const infoTextW = qrDataUrl ? contentW - qrBoxW - 5 : contentW;
+
+  // Category Pill
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7.5);
-  const badgeLines = pdf.splitTextToSize(cleanType, contentW - 8) as string[];
+  const badgeLines = pdf.splitTextToSize(cleanType, infoTextW - 8) as string[];
   const badgeW =
     badgeLines.length === 1
-      ? Math.min(contentW, pdf.getTextWidth(badgeLines[0]) + 7)
-      : contentW;
+      ? Math.min(infoTextW, pdf.getTextWidth(badgeLines[0]) + 7)
+      : infoTextW;
   const badgeH = 3.2 + badgeLines.length * 3.4;
   pdf.setFillColor(245, 223, 211);
   pdf.setDrawColor(230, 199, 181);
@@ -229,22 +284,52 @@ export async function exportProjectToPdf(
   pdf.setTextColor(143, 38, 7);
   pdf.text(badgeLines, margin + 3.5, y + 4.3);
 
-  y += badgeH + 6.5;
+  let infoY = y + badgeH + 6.5;
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(15);
   pdf.setTextColor(46, 45, 44);
-  const titleLines = pdf.splitTextToSize(cleanTitle, contentW) as string[];
-  pdf.text(titleLines, margin, y);
-  y += titleLines.length * 5.8;
+  const titleLines = pdf.splitTextToSize(cleanTitle, infoTextW) as string[];
+  pdf.text(titleLines, margin, infoY);
+  infoY += titleLines.length * 5.8;
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8.5);
   pdf.setTextColor(115, 112, 107);
-  const addrLines = pdf.splitTextToSize(cleanAddress, contentW) as string[];
-  pdf.text(addrLines, margin, y);
-  y += addrLines.length * 4 + 2.5;
+  const addrLines = pdf.splitTextToSize(cleanAddress, infoTextW) as string[];
+  pdf.text(addrLines, margin, infoY);
+  infoY += addrLines.length * 4 + 2;
 
-  // 4 Metadata Boxes (dynamic height so PM name never gets cut off!)
+  // Draw QR Code Verification Card on the right side
+  let qrBottomY = y;
+  if (qrDataUrl) {
+    const qrX = pageW - margin - qrBoxW;
+    const qrBoxH = 38;
+    pdf.setFillColor(255, 255, 255);
+    pdf.setDrawColor(221, 91, 43);
+    pdf.rect(qrX, y, qrBoxW, qrBoxH, 'FD');
+
+    pdf.addImage(qrDataUrl, 'PNG', qrX + 4, y + 2.5, 26, 26);
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(6.2);
+    pdf.setTextColor(184, 51, 10);
+    pdf.text('VERIFIKASI ONLINE', qrX + qrBoxW / 2, y + 31.8, {
+      align: 'center',
+    });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(5.6);
+    pdf.setTextColor(115, 112, 107);
+    pdf.text('Scan QR / Klik', qrX + qrBoxW / 2, y + 35.4, {
+      align: 'center',
+    });
+
+    pdf.link(qrX, y, qrBoxW, qrBoxH, { url: projectWebUrl });
+    qrBottomY = y + qrBoxH + 2;
+  }
+
+  y = Math.max(infoY, qrBottomY) + 1;
+
+  // 4 Metadata Boxes
   const durationDays = calculateDurationDays(project.startDate, project.endDate);
   const metaItems = [
     { label: 'TANGGAL MULAI', value: formatDateNice(project.startDate) },
@@ -264,7 +349,7 @@ export async function exportProjectToPdf(
 
   metaItems.forEach((item, idx) => {
     const bx = margin + idx * (boxW + boxGap);
-    pdf.setFillColor(246, 244, 239);
+    pdf.setFillColor(255, 255, 255);
     pdf.setDrawColor(230, 222, 213);
     pdf.rect(bx, y, boxW, metaBoxH, 'FD');
     pdf.setFont('helvetica', 'bold');
@@ -290,7 +375,7 @@ export async function exportProjectToPdf(
   pdf.text(`${avgProg}%`, pageW - margin, y + 3.5, { align: 'right' });
 
   y += 5.2;
-  pdf.setFillColor(246, 244, 239);
+  pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(230, 222, 213);
   pdf.rect(margin, y, contentW, 4, 'FD');
   if (avgProg > 0) {
@@ -579,7 +664,7 @@ export async function exportProjectToPdf(
       y = 25;
     }
 
-    pdf.setFillColor(250, 249, 246);
+    pdf.setFillColor(255, 255, 255);
     pdf.setDrawColor(230, 222, 213);
     pdf.rect(margin, y, contentW, cardH, 'FD');
 
@@ -616,7 +701,7 @@ export async function exportProjectToPdf(
     y = 24.5;
 
     // Clickable "Back to Summary" link
-    pdf.setFillColor(246, 244, 239);
+    pdf.setFillColor(255, 255, 255);
     pdf.setDrawColor(230, 222, 213);
     pdf.rect(margin, y, 52, 6.5, 'FD');
     pdf.setFont('helvetica', 'bold');
@@ -660,7 +745,7 @@ export async function exportProjectToPdf(
       let imgDrawH = 0;
 
       if (log.image) {
-        imgInfo = await loadImageForPdf(log.image, 1200, 'image/jpeg');
+        imgInfo = await loadImageForPdf(log.image, 1200, 'image/jpeg', 1);
         if (imgInfo) {
           const maxImgW = contentW - 12;
           const maxImgH = 72;
@@ -744,7 +829,7 @@ export async function exportProjectToPdf(
     y = 24.5;
   }
 
-  pdf.setFillColor(246, 244, 239);
+  pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(230, 222, 213);
   pdf.rect(margin, y, contentW, contactH, 'FD');
 
@@ -784,7 +869,7 @@ export async function exportProjectToPdf(
     pdf.setPage(p);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7);
-    pdf.setTextColor(145, 140, 134);
+    pdf.setTextColor(115, 112, 107);
     pdf.text(
       `Petative Atelier  |  ${cleanTitle}  |  Halaman ${p} dari ${totalPages}`,
       pageW / 2,
