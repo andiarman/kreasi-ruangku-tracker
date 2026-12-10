@@ -1,4 +1,4 @@
-interface LightboxModalProps {
+﻿interface LightboxModalProps {
   imageUrl: string | null;
   caption: string;
   onClose: () => void;
@@ -23,7 +23,7 @@ export function LightboxModal({
         <img
           src={imageUrl}
           alt="Zoom Photo"
-          className="max-h-[80vh] mx-auto rounded-2xl neo-border shadow-neo-lg bg-white"
+          className="max-h-[80vh] mx-auto rounded-md neo-border shadow-neo-lg bg-white"
         />
         <p className="text-white font-cute text-lg font-bold mt-3">{caption}</p>
         <button

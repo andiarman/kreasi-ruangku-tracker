@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 
 interface AdminLoginModalProps {
   isOpen: boolean;
@@ -39,7 +39,7 @@ export function AdminLoginModal({
 
   return (
     <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-sm w-full space-y-4">
+      <div className="bg-white neo-border rounded-md p-6 shadow-neo-lg max-w-sm w-full space-y-4">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold flex items-center gap-2">
             <span>🔐</span> Login Kontraktor (Admin)
@@ -59,7 +59,7 @@ export function AdminLoginModal({
         </p>
 
         {isUsingDefaultCreds && (
-          <div className="bg-popYellow/40 neo-border-sm rounded-xl p-2.5 text-[11px] text-navyDark font-semibold">
+          <div className="bg-popYellow/40 neo-border-sm rounded-sm p-2.5 text-[11px] text-navyDark font-semibold">
             💡 Akun default: <span className="font-bold">admin</span> /{' '}
             <span className="font-bold">password123</span> (segera ubah di
             Pengaturan Admin setelah masuk).
@@ -67,7 +67,7 @@ export function AdminLoginModal({
         )}
 
         {error && (
-          <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-xl p-2.5 text-xs font-bold">
+          <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-sm p-2.5 text-xs font-bold">
             ❌ {error}
           </div>
         )}
@@ -85,7 +85,7 @@ export function AdminLoginModal({
                 setUsername(e.target.value);
                 setError('');
               }}
-              className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+              className="w-full bg-creamBg neo-border-sm p-2.5 rounded-sm font-semibold focus:outline-none"
             />
           </div>
 
@@ -101,7 +101,7 @@ export function AdminLoginModal({
                   setPassword(e.target.value);
                   setError('');
                 }}
-                className="w-full bg-creamBg neo-border-sm p-2.5 pr-9 rounded-xl font-semibold focus:outline-none"
+                className="w-full bg-creamBg neo-border-sm p-2.5 pr-9 rounded-sm font-semibold focus:outline-none"
               />
               <button
                 type="button"
@@ -120,13 +120,13 @@ export function AdminLoginModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+              className="px-4 py-2 bg-slate-200 font-bold rounded-sm neo-border-sm cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-popCoral text-white font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 bg-popCoral text-white font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer flex items-center gap-1.5"
             >
               <i className="fa-solid fa-right-to-bracket" /> Masuk Admin
             </button>

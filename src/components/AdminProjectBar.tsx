@@ -1,4 +1,4 @@
-import type { ProjectSummary } from '../types';
+﻿import type { ProjectSummary } from '../types';
 
 interface AdminProjectBarProps {
   projects: ProjectSummary[];
@@ -25,9 +25,9 @@ export function AdminProjectBar({
 }: AdminProjectBarProps) {
   if (isClientPreview) {
     return (
-      <section className="bg-[#F5DFD3]/70 border border-[#E6C7B5] rounded-2xl px-4 py-3 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <section className="bg-[#F5DFD3]/70 border border-[#E6C7B5] rounded-md px-4 py-3 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-[#2E2D2C] text-center sm:text-left">
-          <span className="w-7 h-7 rounded-lg bg-[#B8330A] text-white flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-sm bg-[#B8330A] text-white flex items-center justify-center text-xs shrink-0">
             <i className="fa-solid fa-eye" />
           </span>
           <span>
@@ -41,14 +41,14 @@ export function AdminProjectBar({
           <button
             type="button"
             onClick={onCopyClientLink}
-            className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+            className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
             <i className="fa-solid fa-link text-[#B8330A]" /> Salin Link Klien
           </button>
           <button
             type="button"
             onClick={onToggleClientPreview}
-            className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+            className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
             <i className="fa-solid fa-arrow-left" /> Kembali ke Edit Admin
           </button>
@@ -58,7 +58,7 @@ export function AdminProjectBar({
   }
 
   return (
-    <section className="bg-white border border-[#E6DED5] rounded-2xl px-4 py-3 shadow-neo flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <section className="bg-white border border-[#E6DED5] rounded-md px-4 py-3 shadow-neo flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-grow">
         <span className="font-semibold text-xs text-[#73706B] flex items-center gap-1.5 shrink-0">
           <i className="fa-solid fa-folder-open text-[#B8330A]" /> Kelola
@@ -67,7 +67,7 @@ export function AdminProjectBar({
         <select
           value={activeProjectId}
           onChange={(e) => onSelectProject(e.target.value)}
-          className="bg-[#F6F4EF] border border-[#E6DED5] rounded-xl px-3 py-2 text-xs font-semibold text-[#2E2D2C] flex-grow max-w-md focus:outline-none focus:border-[#B8330A] cursor-pointer"
+          className="bg-[#F6F4EF] border border-[#E6DED5] rounded-sm px-3 py-2 text-xs font-semibold text-[#2E2D2C] flex-grow max-w-md focus:outline-none focus:border-[#B8330A] cursor-pointer"
         >
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -81,14 +81,14 @@ export function AdminProjectBar({
         <button
           type="button"
           onClick={onNewProject}
-          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
         >
           <i className="fa-solid fa-plus" /> Proyek Baru
         </button>
         <button
           type="button"
           onClick={onToggleClientPreview}
-          className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
           title="Lihat tampilan proyek ini persis seperti yang dilihat klien"
         >
           <i className="fa-solid fa-eye" /> Preview Klien
@@ -96,7 +96,7 @@ export function AdminProjectBar({
         <button
           type="button"
           onClick={onCopyClientLink}
-          className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+          className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
           title="Salin link khusus proyek ini untuk dibagikan ke klien"
         >
           <i className="fa-solid fa-link" /> Salin Link Klien
@@ -105,7 +105,7 @@ export function AdminProjectBar({
           <button
             type="button"
             onClick={onDeleteProject}
-            className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+            className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
             title="Hapus proyek yang sedang dipilih"
           >
             <i className="fa-solid fa-trash" /> Hapus

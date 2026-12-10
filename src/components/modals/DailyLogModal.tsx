@@ -1,4 +1,4 @@
-import {
+﻿import {
   useEffect,
   useRef,
   useState,
@@ -191,7 +191,7 @@ export function DailyLogModal({
   return (
     <>
       <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-md w-full space-y-4 my-auto">
+        <div className="bg-white neo-border rounded-md p-6 shadow-neo-lg max-w-md w-full space-y-4 my-auto">
           <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
             <h3 className="font-cute text-xl font-bold">
               Unggah Dokumentasi Harian
@@ -213,7 +213,7 @@ export function DailyLogModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               />
             </div>
             <div>
@@ -226,7 +226,7 @@ export function DailyLogModal({
                 placeholder="misal: Pemasangan keramik lantai 2"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               />
             </div>
             <div>
@@ -239,7 +239,7 @@ export function DailyLogModal({
                 placeholder="Tuliskan progres tim tukang hari ini..."
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               />
             </div>
 
@@ -261,14 +261,14 @@ export function DailyLogModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-creamBg hover:bg-popYellow text-navyDark neo-border-sm py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
+                  className="bg-creamBg hover:bg-popYellow text-navyDark neo-border-sm py-2 px-3 rounded-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
                   <i className="fa-solid fa-folder-open" /> Pilih File
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCameraModalOpen(true)}
-                  className="bg-popMint hover:brightness-95 text-navyDark neo-border-sm py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
+                  className="bg-popMint hover:brightness-95 text-navyDark neo-border-sm py-2 px-3 rounded-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
                   <i className="fa-solid fa-camera" /> Mode Kamera
                 </button>
@@ -289,11 +289,11 @@ export function DailyLogModal({
             </div>
 
             {image && (
-              <div className="relative border-2 border-dashed border-navyDark p-2 rounded-xl text-center">
+              <div className="relative border-2 border-dashed border-navyDark p-2 rounded-sm text-center">
                 <img
                   src={image}
                   alt="Preview"
-                  className="max-h-40 mx-auto rounded-lg neo-border-sm"
+                  className="max-h-40 mx-auto rounded-sm neo-border-sm"
                 />
                 <button
                   type="button"
@@ -309,14 +309,14 @@ export function DailyLogModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+                className="px-4 py-2 bg-slate-200 font-bold rounded-sm neo-border-sm cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isProcessingImage}
-                className="px-4 py-2 bg-popCoral text-white font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 bg-popCoral text-white font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60"
               >
                 {isProcessingImage ? 'Memproses Foto...' : 'Unggah Foto & Log'}
               </button>

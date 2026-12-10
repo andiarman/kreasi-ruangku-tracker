@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 
 interface ClientPortalEmptyStateProps {
   invalidProjectId?: string | null;
@@ -24,8 +24,8 @@ export function ClientPortalEmptyState({
   };
 
   return (
-    <section className="bg-white border border-[#E6DED5] rounded-3xl p-8 md:p-10 shadow-neo text-center max-w-xl mx-auto my-6 space-y-5">
-      <div className="w-20 h-20 bg-[#F5DFD3] border border-[#E6C7B5] rounded-2xl flex items-center justify-center text-4xl shadow-sm mx-auto">
+    <section className="bg-white border border-[#E6DED5] rounded-md p-8 md:p-10 shadow-neo text-center max-w-xl mx-auto my-6 space-y-5">
+      <div className="w-20 h-20 bg-[#F5DFD3] border border-[#E6C7B5] rounded-md flex items-center justify-center text-4xl shadow-sm mx-auto">
         {isLoading ? '⏳' : invalidProjectId ? '🔍' : '🔒'}
       </div>
 
@@ -62,11 +62,11 @@ export function ClientPortalEmptyState({
               placeholder="Masukkan ID Proyek (contoh: kr-2026-08)"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              className="flex-grow bg-[#F6F4EF] border border-[#E6DED5] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#2E2D2C] focus:outline-none focus:border-[#B8330A]"
+              className="flex-grow bg-[#F6F4EF] border border-[#E6DED5] px-3 py-2.5 rounded-sm text-xs font-semibold text-[#2E2D2C] focus:outline-none focus:border-[#B8330A]"
             />
             <button
               type="submit"
-              className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-4 py-2.5 rounded-xl font-semibold text-xs shadow-sm cursor-pointer shrink-0 transition"
+              className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-4 py-2.5 rounded-sm font-semibold text-xs shadow-sm cursor-pointer shrink-0 transition"
             >
               Buka Proyek &rarr;
             </button>

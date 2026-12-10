@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface CameraCaptureModalProps {
   isOpen: boolean;
@@ -229,9 +229,9 @@ export function CameraCaptureModal({
   return (
     <div className="fixed inset-0 z-[60] bg-navyDark/95 backdrop-blur-md flex flex-col justify-between p-3 md:p-6">
       {/* Top Camera Toolbar */}
-      <div className="max-w-3xl w-full mx-auto bg-popYellow neo-border rounded-2xl px-4 py-2.5 shadow-neo flex flex-wrap items-center justify-between gap-2">
+      <div className="max-w-3xl w-full mx-auto bg-popYellow neo-border rounded-md px-4 py-2.5 shadow-neo flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 bg-popCoral neo-border-sm rounded-lg flex items-center justify-center text-sm text-white">
+          <span className="w-8 h-8 bg-popCoral neo-border-sm rounded-sm flex items-center justify-center text-sm text-white">
             📷
           </span>
           <div>
@@ -252,7 +252,7 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={() => setShowGrid((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-xl neo-border-sm text-xs font-bold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition ${
               showGrid
                 ? 'bg-popMint text-navyDark'
                 : 'bg-white text-slate-600'
@@ -264,7 +264,7 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={() => setTimestampEnabled((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-xl neo-border-sm text-xs font-bold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer transition ${
               timestampEnabled
                 ? 'bg-popPurple text-white'
                 : 'bg-white text-slate-600'
@@ -277,7 +277,7 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={onClose}
-            className="bg-popCoral text-white px-3 py-1.5 rounded-xl neo-border-sm text-xs font-bold cursor-pointer"
+            className="bg-popCoral text-white px-3 py-1.5 rounded-sm neo-border-sm text-xs font-bold cursor-pointer"
           >
             ✕ Tutup
           </button>
@@ -286,7 +286,7 @@ export function CameraCaptureModal({
 
       {/* Main Viewfinder Area */}
       <div className="max-w-3xl w-full mx-auto my-3 flex-grow flex items-center justify-center">
-        <div className="relative w-full h-full max-h-[68vh] aspect-[4/3] bg-black neo-border rounded-3xl overflow-hidden shadow-neo-lg flex items-center justify-center">
+        <div className="relative w-full h-full max-h-[68vh] aspect-[4/3] bg-black neo-border rounded-md overflow-hidden shadow-neo-lg flex items-center justify-center">
           {cameraError ? (
             <div className="p-6 text-center space-y-3 max-w-sm">
               <div className="text-4xl">📵</div>
@@ -296,7 +296,7 @@ export function CameraCaptureModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="bg-popYellow text-navyDark px-4 py-2 rounded-xl neo-border-sm font-bold text-xs cursor-pointer"
+                className="bg-popYellow text-navyDark px-4 py-2 rounded-sm neo-border-sm font-bold text-xs cursor-pointer"
               >
                 Kembali ke Form
               </button>
@@ -336,7 +336,7 @@ export function CameraCaptureModal({
 
               {/* Live Timestamp Watermark Preview */}
               {timestampEnabled && (
-                <div className="absolute bottom-3 right-3 pointer-events-none bg-navyDark/85 border-2 border-popYellow text-white px-3 py-1 rounded-xl text-xs font-bold shadow-md">
+                <div className="absolute bottom-3 right-3 pointer-events-none bg-navyDark/85 border-2 border-popYellow text-white px-3 py-1 rounded-sm text-xs font-bold shadow-md">
                   {liveTimeLabel}
                 </div>
               )}
@@ -351,20 +351,20 @@ export function CameraCaptureModal({
       </div>
 
       {/* Bottom Camera Controls */}
-      <div className="max-w-3xl w-full mx-auto bg-creamBg neo-border rounded-2xl p-3 shadow-neo flex items-center justify-center gap-4">
+      <div className="max-w-3xl w-full mx-auto bg-creamBg neo-border rounded-md p-3 shadow-neo flex items-center justify-center gap-4">
         {capturedPreview ? (
           <>
             <button
               type="button"
               onClick={handleRetake}
-              className="bg-white hover:bg-popYellow text-navyDark neo-border px-5 py-2.5 rounded-xl font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
+              className="bg-white hover:bg-popYellow text-navyDark neo-border px-5 py-2.5 rounded-sm font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
             >
               <i className="fa-solid fa-rotate-left" /> Foto Ulang
             </button>
             <button
               type="button"
               onClick={handleUsePhoto}
-              className="bg-popMint hover:brightness-95 text-navyDark neo-border px-6 py-2.5 rounded-xl font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
+              className="bg-popMint hover:brightness-95 text-navyDark neo-border px-6 py-2.5 rounded-sm font-cute font-bold text-sm shadow-neo-sm cursor-pointer flex items-center gap-2"
             >
               <i className="fa-solid fa-check" /> Gunakan Foto Ini
             </button>
@@ -375,7 +375,7 @@ export function CameraCaptureModal({
               type="button"
               onClick={handleSwitchCamera}
               disabled={Boolean(cameraError)}
-              className="bg-white hover:bg-popBlue hover:text-white text-navyDark neo-border px-4 py-2.5 rounded-xl font-bold text-xs shadow-neo-sm cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="bg-white hover:bg-popBlue hover:text-white text-navyDark neo-border px-4 py-2.5 rounded-sm font-bold text-xs shadow-neo-sm cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <i className="fa-solid fa-camera-rotate" /> Putar Kamera
             </button>

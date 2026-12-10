@@ -1,4 +1,4 @@
-import type { Milestone, ProjectInfo, ViewMode } from '../types';
+﻿import type { Milestone, ProjectInfo, ViewMode } from '../types';
 import { calculateDurationDays, formatDateNice } from '../utils/format';
 
 interface ProjectHeaderCardProps {
@@ -36,17 +36,17 @@ export function ProjectHeaderCard({
     milestones.length > 0 ? Math.round(totalProg / milestones.length) : 0;
 
   return (
-    <section className="bg-white border border-[#E6DED5] rounded-3xl p-6 md:p-7 shadow-neo relative overflow-hidden">
+    <section className="bg-white border border-[#E6DED5] rounded-md p-6 md:p-7 shadow-neo relative overflow-hidden">
       {/* Top Terracotta Accent Line */}
       <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#B8330A] via-[#DD5B2B] to-[#F5DFD3]" />
 
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-2.5 flex-wrap">
-            <span className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] font-semibold text-xs px-3 py-1 rounded-full">
+            <span className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] font-semibold text-xs px-3 py-1 rounded-sm">
               {projectType}
             </span>
-            <span className="bg-[#F6F4EF] border border-[#E6DED5] text-[#3F3F40] font-semibold text-xs px-3 py-1 rounded-full">
+            <span className="bg-[#F6F4EF] border border-[#E6DED5] text-[#3F3F40] font-semibold text-xs px-3 py-1 rounded-sm">
               ID Proyek: {projectCode}
             </span>
           </div>
@@ -65,7 +65,7 @@ export function ProjectHeaderCard({
             <button
               type="button"
               onClick={onEditProject}
-              className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition"
+              className="bg-[#3F3F40] hover:bg-[#2E2D2C] text-white font-semibold text-xs px-4 py-2.5 rounded-sm shadow-sm flex items-center gap-2 cursor-pointer transition"
             >
               <i className="fa-solid fa-pen-to-square" /> Edit Info Proyek
             </button>
@@ -75,7 +75,7 @@ export function ProjectHeaderCard({
 
       {/* Date Metadata Badges */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-2xl">
+        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-md">
           <span className="text-[11px] font-semibold text-[#73706B] block uppercase tracking-wider mb-0.5">
             Tanggal Mulai
           </span>
@@ -83,7 +83,7 @@ export function ProjectHeaderCard({
             {formatDateNice(project.startDate)}
           </span>
         </div>
-        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-2xl">
+        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-md">
           <span className="text-[11px] font-semibold text-[#73706B] block uppercase tracking-wider mb-0.5">
             Target Selesai
           </span>
@@ -91,7 +91,7 @@ export function ProjectHeaderCard({
             {formatDateNice(project.endDate)}
           </span>
         </div>
-        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-2xl">
+        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-md">
           <span className="text-[11px] font-semibold text-[#73706B] block uppercase tracking-wider mb-0.5">
             Total Durasi
           </span>
@@ -99,7 +99,7 @@ export function ProjectHeaderCard({
             {durationDays} Hari
           </span>
         </div>
-        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-2xl">
+        <div className="bg-[#F6F4EF] border border-[#E6DED5] p-3.5 rounded-md">
           <span className="text-[11px] font-semibold text-[#73706B] block uppercase tracking-wider mb-0.5">
             Penanggung Jawab
           </span>
@@ -116,13 +116,13 @@ export function ProjectHeaderCard({
             <i className="fa-solid fa-chart-line text-[#B8330A]" />
             <span>Progres Pengerjaan Keseluruhan</span>
           </span>
-          <span className="font-cute text-xl md:text-2xl font-bold text-[#B8330A] bg-[#F5DFD3] border border-[#E6C7B5] px-3.5 py-0.5 rounded-xl">
+          <span className="font-cute text-xl md:text-2xl font-bold text-[#B8330A] bg-[#F5DFD3] border border-[#E6C7B5] px-3.5 py-0.5 rounded-sm">
             {avgProg}%
           </span>
         </div>
-        <div className="w-full bg-[#F6F4EF] border border-[#E6DED5] h-4 rounded-full overflow-hidden p-0.5">
+        <div className="w-full bg-[#F6F4EF] border border-[#E6DED5] h-4 rounded-sm overflow-hidden p-0.5">
           <div
-            className="bg-gradient-to-r from-[#B8330A] to-[#DD5B2B] h-full rounded-full transition-all duration-700 ease-out"
+            className="bg-gradient-to-r from-[#B8330A] to-[#DD5B2B] h-full rounded-sm transition-all duration-700 ease-out"
             style={{ width: `${avgProg}%` }}
           />
         </div>
@@ -130,7 +130,7 @@ export function ProjectHeaderCard({
 
       {/* Quick Stats Cards */}
       <div className="grid grid-cols-3 gap-3 mt-6">
-        <div className="bg-[#B8330A] text-white p-3.5 rounded-2xl text-center shadow-sm">
+        <div className="bg-[#B8330A] text-white p-3.5 rounded-md text-center shadow-sm">
           <span className="font-cute text-2xl md:text-3xl font-bold block">
             {completedCount}
           </span>
@@ -138,7 +138,7 @@ export function ProjectHeaderCard({
             Tahapan Selesai
           </span>
         </div>
-        <div className="bg-[#DD5B2B] text-white p-3.5 rounded-2xl text-center shadow-sm">
+        <div className="bg-[#DD5B2B] text-white p-3.5 rounded-md text-center shadow-sm">
           <span className="font-cute text-2xl md:text-3xl font-bold block">
             {inProgressCount}
           </span>
@@ -146,7 +146,7 @@ export function ProjectHeaderCard({
             Sedang Berjalan
           </span>
         </div>
-        <div className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] p-3.5 rounded-2xl text-center">
+        <div className="bg-[#F5DFD3] border border-[#E6C7B5] text-[#8F2607] p-3.5 rounded-md text-center">
           <span className="font-cute text-2xl md:text-3xl font-bold block">
             {pendingCount}
           </span>

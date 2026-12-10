@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import type { Milestone, MilestoneStatus } from '../../types';
 
 interface MilestoneModalProps {
@@ -44,7 +44,7 @@ export function MilestoneModal({
 
   return (
     <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-md w-full space-y-4">
+      <div className="bg-white neo-border rounded-md p-6 shadow-neo-lg max-w-md w-full space-y-4">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold">
             {editingMilestone ? 'Edit Tahapan Proyek' : 'Tambah Tahapan Baru'}
@@ -66,7 +66,7 @@ export function MilestoneModal({
               placeholder="misal: 🎨, 📐, 🧱"
               value={form.icon}
               onChange={(e) => setForm({ ...form, icon: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
             />
           </div>
           <div>
@@ -77,7 +77,7 @@ export function MilestoneModal({
               placeholder="misal: Pengecatan Dinding & Finishing"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -91,7 +91,7 @@ export function MilestoneModal({
                     status: e.target.value as MilestoneStatus,
                   })
                 }
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               >
                 <option value="Selesai">Selesai</option>
                 <option value="Dalam Proses">Dalam Proses</option>
@@ -109,7 +109,7 @@ export function MilestoneModal({
                 onChange={(e) =>
                   setForm({ ...form, progress: Number(e.target.value) })
                 }
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               />
             </div>
           </div>
@@ -120,7 +120,7 @@ export function MilestoneModal({
               placeholder="misal: 10 Feb - 25 Feb"
               value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
             />
           </div>
           <div>
@@ -132,20 +132,20 @@ export function MilestoneModal({
               placeholder="Detail bagian pengerjaan..."
               value={form.desc}
               onChange={(e) => setForm({ ...form, desc: e.target.value })}
-              className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+              className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+              className="px-4 py-2 bg-slate-200 font-bold rounded-sm neo-border-sm cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-popMint font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
+              className="px-4 py-2 bg-popMint font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer"
             >
               Simpan Tahapan
             </button>

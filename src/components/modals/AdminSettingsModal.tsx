@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import type { AdminCredentials, GitHubSyncConfig } from '../../types';
 
 interface AdminSettingsModalProps {
@@ -99,7 +99,7 @@ export function AdminSettingsModal({
 
   return (
     <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-md w-full space-y-4">
+      <div className="bg-white neo-border rounded-md p-6 shadow-neo-lg max-w-md w-full space-y-4">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
           <h3 className="font-cute text-xl font-bold flex items-center gap-2">
             <span>⚙️</span> Pengaturan Admin
@@ -114,14 +114,14 @@ export function AdminSettingsModal({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 bg-creamBg p-1.5 rounded-xl neo-border-sm text-xs font-bold">
+        <div className="grid grid-cols-2 gap-2 bg-creamBg p-1.5 rounded-sm neo-border-sm text-xs font-bold">
           <button
             type="button"
             onClick={() => {
               setActiveTab('github');
               setError('');
             }}
-            className={`py-2 rounded-lg transition cursor-pointer ${
+            className={`py-2 rounded-sm transition cursor-pointer ${
               activeTab === 'github'
                 ? 'bg-popMint neo-border-sm shadow-neo-sm text-navyDark'
                 : 'text-slate-500 hover:text-navyDark'
@@ -135,7 +135,7 @@ export function AdminSettingsModal({
               setActiveTab('account');
               setError('');
             }}
-            className={`py-2 rounded-lg transition cursor-pointer ${
+            className={`py-2 rounded-sm transition cursor-pointer ${
               activeTab === 'account'
                 ? 'bg-popYellow neo-border-sm shadow-neo-sm text-navyDark'
                 : 'text-slate-500 hover:text-navyDark'
@@ -150,7 +150,7 @@ export function AdminSettingsModal({
             onSubmit={(e) => handleSaveGitHub(e, true)}
             className="space-y-3 text-xs"
           >
-            <div className="bg-popBlue/15 neo-border-sm rounded-xl p-2.5 text-[11px] text-navyDark font-medium space-y-1">
+            <div className="bg-popBlue/15 neo-border-sm rounded-sm p-2.5 text-[11px] text-navyDark font-medium space-y-1">
               <p>
                 Setiap perubahan Admin akan otomatis di-commit ke{' '}
                 <code className="bg-white px-1 rounded font-bold">
@@ -176,7 +176,7 @@ export function AdminSettingsModal({
                   required
                   value={owner}
                   onChange={(e) => setOwner(e.target.value)}
-                  className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+                  className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold focus:outline-none"
                 />
               </div>
               <div>
@@ -186,7 +186,7 @@ export function AdminSettingsModal({
                   required
                   value={repo}
                   onChange={(e) => setRepo(e.target.value)}
-                  className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+                  className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold focus:outline-none"
                 />
               </div>
             </div>
@@ -198,7 +198,7 @@ export function AdminSettingsModal({
                 required
                 value={branch}
                 onChange={(e) => setBranch(e.target.value)}
-                className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold focus:outline-none"
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold focus:outline-none"
               />
             </div>
 
@@ -212,7 +212,7 @@ export function AdminSettingsModal({
                   placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx"
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
-                  className="w-full bg-creamBg neo-border-sm p-2 pr-9 rounded-xl font-semibold focus:outline-none"
+                  className="w-full bg-creamBg neo-border-sm p-2 pr-9 rounded-sm font-semibold focus:outline-none"
                 />
                 <button
                   type="button"
@@ -234,14 +234,14 @@ export function AdminSettingsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+                className="px-3 py-2 bg-slate-200 font-bold rounded-sm neo-border-sm cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSyncing}
-                className="px-4 py-2 bg-popMint font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                className="px-4 py-2 bg-popMint font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
               >
                 <i
                   className={`fa-solid ${isSyncing ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}
@@ -258,7 +258,7 @@ export function AdminSettingsModal({
             </p>
 
             {error && (
-              <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-xl p-2.5 text-xs font-bold">
+              <div className="bg-popCoral/20 border-2 border-popCoral text-red-800 rounded-sm p-2.5 text-xs font-bold">
                 ❌ {error}
               </div>
             )}
@@ -274,7 +274,7 @@ export function AdminSettingsModal({
                   setCurrentPassword(e.target.value);
                   setError('');
                 }}
-                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-sm font-semibold focus:outline-none"
               />
             </div>
 
@@ -290,7 +290,7 @@ export function AdminSettingsModal({
                   setNewUsername(e.target.value);
                   setError('');
                 }}
-                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                className="w-full bg-creamBg neo-border-sm p-2.5 rounded-sm font-semibold focus:outline-none"
               />
             </div>
 
@@ -307,7 +307,7 @@ export function AdminSettingsModal({
                     setNewPassword(e.target.value);
                     setError('');
                   }}
-                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-sm font-semibold focus:outline-none"
                 />
               </div>
               <div>
@@ -322,7 +322,7 @@ export function AdminSettingsModal({
                     setConfirmPassword(e.target.value);
                     setError('');
                   }}
-                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-xl font-semibold focus:outline-none"
+                  className="w-full bg-creamBg neo-border-sm p-2.5 rounded-sm font-semibold focus:outline-none"
                 />
               </div>
             </div>
@@ -331,13 +331,13 @@ export function AdminSettingsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 bg-slate-200 font-bold rounded-xl neo-border-sm cursor-pointer"
+                className="px-4 py-2 bg-slate-200 font-bold rounded-sm neo-border-sm cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-popYellow font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
+                className="px-4 py-2 bg-popYellow font-bold rounded-sm neo-border-sm shadow-neo-sm cursor-pointer"
               >
                 Simpan Akun
               </button>

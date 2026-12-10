@@ -1,4 +1,4 @@
-import type { Milestone, ViewMode } from '../types';
+﻿import type { Milestone, ViewMode } from '../types';
 
 interface MilestonesSectionProps {
   milestones: Milestone[];
@@ -16,11 +16,11 @@ export function MilestonesSection({
   onDelete,
 }: MilestonesSectionProps) {
   return (
-    <section className="lg:col-span-7 bg-white border border-[#E6DED5] rounded-3xl p-5 md:p-6 shadow-neo space-y-4">
+    <section className="lg:col-span-7 bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
       <div className="flex justify-between items-center border-b border-[#E6DED5] pb-3.5">
         <div>
           <h3 className="font-cute text-2xl font-bold text-[#B8330A] flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center text-sm font-sans">
+            <span className="w-8 h-8 rounded-sm bg-[#F5DFD3] text-[#B8330A] flex items-center justify-center text-sm font-sans">
               <i className="fa-solid fa-list-check" />
             </span>
             Tahapan &amp; Milestone
@@ -33,7 +33,7 @@ export function MilestonesSection({
           <button
             type="button"
             onClick={onAdd}
-            className="bg-[#B8330A] hover:bg-[#9A2A08] text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+            className="bg-[#B8330A] hover:bg-[#9A2A08] text-white font-semibold text-xs px-3.5 py-2 rounded-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition"
           >
             <i className="fa-solid fa-plus" /> Tambah Tahapan
           </button>
@@ -63,11 +63,11 @@ export function MilestonesSection({
             return (
               <div
                 key={`${ms.title}-${index}`}
-                className="bg-[#F6F4EF]/75 hover:bg-white border border-[#E6DED5] p-4 rounded-2xl space-y-2.5 hover-bounce"
+                className="bg-[#F6F4EF]/75 hover:bg-white border border-[#E6DED5] p-4 rounded-md space-y-2.5 hover-bounce"
               >
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-white border border-[#E6DED5] flex items-center justify-center text-lg shrink-0 shadow-xs">
+                    <span className="w-9 h-9 rounded-sm bg-white border border-[#E6DED5] flex items-center justify-center text-lg shrink-0 shadow-xs">
                       {ms.icon || '🛠️'}
                     </span>
                     <div>
@@ -81,7 +81,7 @@ export function MilestonesSection({
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span
-                      className={`font-semibold text-[11px] px-2.5 py-1 rounded-full ${badgeStyle}`}
+                      className={`font-semibold text-[11px] px-2.5 py-1 rounded-sm ${badgeStyle}`}
                     >
                       {ms.status} ({ms.progress}%)
                     </span>
@@ -90,7 +90,7 @@ export function MilestonesSection({
                         <button
                           type="button"
                           onClick={() => onEdit(index)}
-                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-lg hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
+                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
                           title="Edit Tahapan"
                         >
                           <i className="fa-solid fa-pen" />
@@ -98,7 +98,7 @@ export function MilestonesSection({
                         <button
                           type="button"
                           onClick={() => onDelete(index)}
-                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-lg hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
+                          className="text-xs bg-white border border-[#E6DED5] p-1.5 rounded-sm hover:bg-[#F5DFD3] hover:border-[#E6C7B5] text-[#73706B] hover:text-[#B8330A] cursor-pointer transition"
                           title="Hapus Tahapan"
                         >
                           <i className="fa-solid fa-trash" />
@@ -110,9 +110,9 @@ export function MilestonesSection({
                 <p className="text-xs text-[#57544F] leading-relaxed">
                   {ms.desc}
                 </p>
-                <div className="w-full bg-[#E6DED5]/60 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-[#E6DED5]/60 h-2 rounded-sm overflow-hidden">
                   <div
-                    className={`${barColor} h-full rounded-full transition-all duration-500`}
+                    className={`${barColor} h-full rounded-sm transition-all duration-500`}
                     style={{ width: `${ms.progress}%` }}
                   />
                 </div>

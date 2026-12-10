@@ -96,13 +96,90 @@ export function MascotBanner({
   };
 
   return (
-    <section className="bg-gradient-to-r from-[#F5DFD3]/60 via-white to-[#F6F4EF] border border-[#E6C7B5] rounded-3xl p-4 md:p-5 shadow-neo flex flex-col md:flex-row items-center gap-4 relative">
-      <div className="w-14 h-14 md:w-16 md:h-16 bg-[#B8330A] text-white rounded-2xl flex items-center justify-center text-2xl md:text-3xl shadow-sm shrink-0">
-        🤖
+    <section className="bg-gradient-to-r from-[#F5DFD3]/60 via-white to-[#F6F4EF] border border-[#E6C7B5] rounded-md p-4 md:p-5 shadow-neo flex flex-col md:flex-row items-center gap-5 relative">
+      {/* Mascot: Petative Atelier Logo + Frameless Glasses SVG + Squash-and-Stretch Jump */}
+      <div className="relative flex flex-col items-center justify-end w-16 h-20 md:w-20 md:h-22 shrink-0 pt-3">
+        <div className="relative w-14 h-14 md:w-16 md:h-16 animate-mascot-jump">
+          <img
+            src={`${import.meta.env.BASE_URL}logo-petative.svg`}
+            alt="Mascot Petative Atelier"
+            className="w-full h-full rounded-sm object-cover shadow-sm"
+          />
+          {/* Frameless (Rimless) Glasses SVG Overlay in Front of Logo */}
+          <svg
+            viewBox="0 0 100 40"
+            className="absolute left-1/2 top-[30%] -translate-x-1/2 w-[92%] h-auto pointer-events-none drop-shadow-sm"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Left & Right Rimless Tinted Lenses (no outer frame) */}
+            <rect
+              x="6"
+              y="6"
+              width="36"
+              height="24"
+              rx="4"
+              fill="rgba(255, 255, 255, 0.30)"
+              stroke="rgba(255, 255, 255, 0.85)"
+              strokeWidth="1.2"
+            />
+            <rect
+              x="58"
+              y="6"
+              width="36"
+              height="24"
+              rx="4"
+              fill="rgba(255, 255, 255, 0.30)"
+              stroke="rgba(255, 255, 255, 0.85)"
+              strokeWidth="1.2"
+            />
+            {/* Subtle Glass Reflections */}
+            <path
+              d="M12 11 L20 11 M12 15 L16 15"
+              stroke="rgba(255, 255, 255, 0.9)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M64 11 L72 11 M64 15 L68 15"
+              stroke="rgba(255, 255, 255, 0.9)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            {/* Minimalist Rimless Nose Bridge & Side Hinges */}
+            <path
+              d="M42 15 Q50 10 58 15"
+              stroke="#2E2D2C"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="1"
+              y1="14"
+              x2="6"
+              y2="14"
+              stroke="#2E2D2C"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="94"
+              y1="14"
+              x2="99"
+              y2="14"
+              stroke="#2E2D2C"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+        {/* Ground Shadow */}
+        <div className="w-11 h-2 bg-[#2E2D2C] rounded-full mt-1 animate-mascot-shadow" />
       </div>
+
       <div className="flex-grow text-center md:text-left">
-        <div className="inline-flex items-center gap-1.5 bg-[#F5DFD3] border border-[#E6C7B5] px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#8F2607] mb-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#B8330A]" />
+        <div className="inline-flex items-center gap-1.5 bg-[#F5DFD3] border border-[#E6C7B5] px-2.5 py-0.5 rounded-sm text-[11px] font-bold text-[#8F2607] mb-1.5">
+          <span className="w-1.5 h-1.5 bg-[#B8330A]" />
           Update Progres Terakhir
         </div>
         <p className="text-sm md:text-base text-[#2E2D2C] font-semibold leading-snug">
@@ -113,7 +190,7 @@ export function MascotBanner({
         <button
           type="button"
           onClick={handleNextInsight}
-          className="bg-white hover:bg-[#B8330A] hover:text-white text-[#2E2D2C] border border-[#E6DED5] hover:border-[#B8330A] px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition"
+          className="bg-white hover:bg-[#B8330A] hover:text-white text-[#2E2D2C] border border-[#E6DED5] hover:border-[#B8330A] px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition"
         >
           📋 Detail Lainnya
         </button>

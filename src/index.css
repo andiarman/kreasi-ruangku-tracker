@@ -68,3 +68,50 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #B8330A;
 }
+
+/* Mascot Squash-and-Stretch Jump Animation */
+@keyframes mascot-jump {
+  0%, 100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+  16% {
+    transform: translateY(4px) scaleX(1.16) scaleY(0.82);
+  }
+  42% {
+    transform: translateY(-14px) scaleX(0.92) scaleY(1.1);
+  }
+  56% {
+    transform: translateY(-16px) scaleX(1) scaleY(1);
+  }
+  78% {
+    transform: translateY(3px) scaleX(1.11) scaleY(0.87);
+  }
+}
+
+@keyframes mascot-shadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.25;
+  }
+  16% {
+    transform: scaleX(1.18);
+    opacity: 0.35;
+  }
+  48% {
+    transform: scaleX(0.65);
+    opacity: 0.12;
+  }
+  78% {
+    transform: scaleX(1.12);
+    opacity: 0.32;
+  }
+}
+
+.animate-mascot-jump {
+  transform-origin: bottom center;
+  animation: mascot-jump 2.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.animate-mascot-shadow {
+  animation: mascot-shadow 2.2s ease-in-out infinite;
+}

@@ -1,4 +1,4 @@
-import type { ViewMode } from '../types';
+﻿import type { ViewMode } from '../types';
 
 interface HeaderProps {
   mode: ViewMode;
@@ -25,13 +25,13 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="max-w-6xl mx-auto w-full mb-6">
-      <div className="bg-white border border-[#E6DED5] px-4 py-3.5 md:px-6 md:py-4 rounded-2xl shadow-neo flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-white border border-[#E6DED5] px-4 py-3.5 md:px-6 md:py-4 rounded-md shadow-neo flex flex-col md:flex-row justify-between items-center gap-4">
         {/* Logo & Brand */}
         <div className="flex items-center gap-3.5">
           <img
             src={`${import.meta.env.BASE_URL}logo-petative.svg`}
             alt="Petative Atelier"
-            className="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0"
+            className="w-11 h-11 rounded-sm object-cover shadow-sm shrink-0"
           />
           <div>
             <h1 className="font-sans text-lg md:text-xl font-bold tracking-[0.04em] text-[#1E1E1E] leading-tight uppercase">
@@ -49,7 +49,7 @@ export function Header({
             type="button"
             onClick={onRefreshData}
             disabled={isSyncing}
-            className="bg-[#F6F4EF] hover:bg-[#F5DFD3] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-xl text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
+            className="bg-[#F6F4EF] hover:bg-[#F5DFD3] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
             title="Muat ulang data terbaru dari GitHub"
           >
             <i
@@ -60,14 +60,14 @@ export function Header({
             </span>
           </button>
 
-          <div className="flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-[#F6F4EF] border border-[#E6DED5] p-1 rounded-sm">
             <span className="text-[11px] font-semibold px-2 text-[#73706B] hidden sm:inline">
               Mode:
             </span>
             <button
               type="button"
               onClick={() => onModeChange('client')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
                 mode === 'client'
                   ? 'bg-white text-[#B8330A] border border-[#E6DED5] shadow-sm'
                   : 'text-[#73706B] hover:text-[#2E2D2C]'
@@ -78,7 +78,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onModeChange('admin')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
                 mode === 'admin'
                   ? 'bg-[#B8330A] text-white shadow-sm'
                   : 'text-[#73706B] hover:text-[#2E2D2C]'
@@ -99,7 +99,7 @@ export function Header({
                 type="button"
                 onClick={onSyncToGitHub}
                 disabled={isSyncing}
-                className="bg-[#DD5B2B] hover:bg-[#B8330A] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
+                className="bg-[#DD5B2B] hover:bg-[#B8330A] text-white px-3.5 py-2 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer transition disabled:opacity-60"
                 title="Kirim & update semua perubahan ke website (GitHub)"
               >
                 <i
@@ -110,7 +110,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-xl text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
+                className="bg-white hover:bg-[#F6F4EF] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
                 title="Pengaturan Database GitHub & Akun Admin"
               >
                 <i className="fa-solid fa-gear text-[#73706B]" /> Pengaturan
@@ -123,7 +123,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onLogout}
-                className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-xl text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
+                className="bg-white hover:bg-[#F5DFD3] hover:text-[#B8330A] text-[#73706B] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold shadow-neo-sm flex items-center gap-1.5 cursor-pointer transition"
                 title="Keluar dari Mode Admin"
               >
                 <i className="fa-solid fa-right-from-bracket" /> Logout
