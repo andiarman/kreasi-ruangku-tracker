@@ -209,12 +209,25 @@ export function ProjectScheduleChart({
       }
     });
 
+    const computeActualAtPct = (tPct: number) => {
+      let actualWeighted = 0;
+      bars.forEach((b, idx) => {
+        const w = weights[idx];
+        const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
+        const ratio = Math.max(
+          0,
+          Math.min(1, (tPct - b.leftPct) / Math.max(0.1, b.widthPct))
+        );
+        const eased = smoothstep(ratio);
+        actualWeighted += w * Math.min(prog, eased * 100);
+      });
+      return 100 - actualWeighted / totalWeight;
+    };
+
     for (let i = 0; i <= sampleCount; i++) {
       const tPct = (i / sampleCount) * 100;
 
       let plannedWeighted = 0;
-      let actualWeighted = 0;
-
       bars.forEach((b, idx) => {
         const w = weights[idx];
         const ratio = Math.max(
@@ -223,17 +236,13 @@ export function ProjectScheduleChart({
         );
         const eased = smoothstep(ratio);
         plannedWeighted += w * eased * 100;
-
-        const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
-        actualWeighted += w * Math.min(prog, eased * 100);
       });
 
       const plannedPct = plannedWeighted / totalWeight;
       plannedPoints.push({ x: tPct, y: 100 - plannedPct });
 
       if (tPct <= actualFrontierPct) {
-        const actualPct = actualWeighted / totalWeight;
-        actualPoints.push({ x: tPct, y: 100 - actualPct });
+        actualPoints.push({ x: tPct, y: computeActualAtPct(tPct) });
       }
     }
 
@@ -246,16 +255,12 @@ export function ProjectScheduleChart({
         : 0;
 
     if (actualFrontierPct > 0) {
-      let frontierActualWeighted = 0;
-      bars.forEach((b, idx) => {
-        const w = weights[idx];
-        const prog = Math.max(0, Math.min(100, Number(b.ms.progress || 0)));
-        frontierActualWeighted += w * prog;
-      });
-      const frontierY = 100 - frontierActualWeighted / totalWeight;
       const lastPt = actualPoints[actualPoints.length - 1];
       if (!lastPt || Math.abs(lastPt.x - actualFrontierPct) > 0.3) {
-        actualPoints.push({ x: actualFrontierPct, y: frontierY });
+        actualPoints.push({
+          x: actualFrontierPct,
+          y: computeActualAtPct(actualFrontierPct),
+        });
       }
     }
 
