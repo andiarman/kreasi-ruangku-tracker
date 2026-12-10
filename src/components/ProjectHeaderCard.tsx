@@ -2,6 +2,8 @@ import type { Milestone, ProjectInfo, ViewMode } from '../types';
 import { calculateDurationDays, formatDateNice } from '../utils/format';
 
 interface ProjectHeaderCardProps {
+  projectCode: string;
+  projectType: string;
   project: ProjectInfo;
   milestones: Milestone[];
   mode: ViewMode;
@@ -9,6 +11,8 @@ interface ProjectHeaderCardProps {
 }
 
 export function ProjectHeaderCard({
+  projectCode,
+  projectType,
   project,
   milestones,
   mode,
@@ -42,10 +46,10 @@ export function ProjectHeaderCard({
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="bg-popMint neo-border-sm text-navyDark font-cute font-bold text-xs px-3 py-1 rounded-full shadow-neo-sm">
-              🔨 Renovasi Total &amp; Interior
+              {projectType}
             </span>
             <span className="bg-popBlue/20 text-navyDark font-semibold text-xs px-3 py-1 rounded-full neo-border-sm">
-              ID Proyek: #KR-2026-08
+              ID Proyek: {projectCode}
             </span>
           </div>
           <h2 className="font-cute text-3xl md:text-4xl font-bold text-navyDark mb-1">

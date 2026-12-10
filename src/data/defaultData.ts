@@ -12,6 +12,13 @@ export const STORAGE_KEY_LOGS = 'kreasi_daily_logs';
 export const STORAGE_KEY_ADMIN_CREDS = 'kreasi_admin_creds';
 export const STORAGE_KEY_ADMIN_SESSION = 'kreasi_admin_session';
 export const STORAGE_KEY_GITHUB_SYNC = 'kreasi_github_sync';
+export const STORAGE_KEY_PROJECTS_INDEX = 'kreasi_projects_index';
+export const STORAGE_KEY_ACTIVE_PROJECT_ID = 'kreasi_active_project_id';
+export const STORAGE_KEY_PROJECTS_MAP = 'kreasi_projects_map';
+
+export const DEFAULT_PROJECT_ID = 'kr-2026-08';
+export const DEFAULT_PROJECT_CODE = '#KR-2026-08';
+export const DEFAULT_PROJECT_TYPE = '🔨 Renovasi Total & Interior';
 
 export const DEFAULT_GITHUB_SYNC: GitHubSyncConfig = {
   owner: 'andiarman',

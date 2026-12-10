@@ -52,3 +52,18 @@ export interface DatabasePayload {
   milestones: Milestone[];
   logs: DailyLog[];
 }
+
+export interface ProjectSummary {
+  id: string;
+  code: string;
+  type: string;
+  title: string;
+  pm: string;
+  updatedAt: string;
+}
+
+export interface ProjectDocument extends DatabasePayload {
+  id: string;
+  code: string;
+  type: string;
+}

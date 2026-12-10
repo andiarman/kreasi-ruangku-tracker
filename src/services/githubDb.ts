@@ -1,6 +1,15 @@
-import type { DatabasePayload, GitHubSyncConfig } from '../types';
+import type {
+  DatabasePayload,
+  GitHubSyncConfig,
+  ProjectDocument,
+  ProjectSummary,
+} from '../types';
 
-const DATA_FILE_PATH = 'public/data.json';
+const PROJECTS_INDEX_PATH = 'public/projects.json';
+
+function projectFilePath(projectId: string): string {
+  return `public/projects/${projectId}.json`;
+}
 
 function utf8ToBase64(str: string): string {
   const bytes = new TextEncoder().encode(str);
@@ -13,9 +22,9 @@ function utf8ToBase64(str: string): string {
   return btoa(binary);
 }
 
-function validatePayload(data: unknown): data is DatabasePayload {
+function isValidProjectDocument(data: unknown): data is ProjectDocument {
   if (!data || typeof data !== 'object') return false;
-  const candidate = data as Partial<DatabasePayload>;
+  const candidate = data as Partial<ProjectDocument>;
   return (
     Boolean(candidate.project) &&
     Array.isArray(candidate.milestones) &&
@@ -23,15 +32,12 @@ function validatePayload(data: unknown): data is DatabasePayload {
   );
 }
 
-/**
- * Fetch live data from GitHub Contents API using raw media type
- * (supports files > 1MB up to 100MB without base64 truncation),
- * falling back to the static bundled ./data.json.
- */
-export async function fetchDatabaseFromGitHub(
-  config: GitHubSyncConfig
-): Promise<DatabasePayload | null> {
-  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(config.branch)}&t=${Date.now()}`;
+async function fetchRawJsonFromGitHub<T>(
+  config: GitHubSyncConfig,
+  repoPath: string,
+  staticFallbackUrl?: string
+): Promise<T | null> {
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${repoPath}?ref=${encodeURIComponent(config.branch)}&t=${Date.now()}`;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github.raw+json',
   };
@@ -42,36 +48,33 @@ export async function fetchDatabaseFromGitHub(
   try {
     const res = await fetch(apiUrl, { headers, cache: 'no-store' });
     if (res.ok) {
-      const parsed = await res.json();
-      if (validatePayload(parsed)) return parsed;
+      return (await res.json()) as T;
     }
   } catch {
-    // Fall through to static data.json
+    // Fall through to static fallback
   }
 
-  try {
-    const staticRes = await fetch(
-      `${import.meta.env.BASE_URL}data.json?t=${Date.now()}`,
-      { cache: 'no-store' }
-    );
-    if (staticRes.ok) {
-      const parsed = await staticRes.json();
-      if (validatePayload(parsed)) return parsed;
+  if (staticFallbackUrl) {
+    try {
+      const staticRes = await fetch(`${staticFallbackUrl}?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (staticRes.ok) {
+        return (await staticRes.json()) as T;
+      }
+    } catch {
+      // Ignore fallback error
     }
-  } catch {
-    // Ignore fallback error
   }
 
   return null;
 }
 
-/**
- * Save updated database payload to GitHub repository via Contents API.
- */
-export async function saveDatabaseToGitHub(
+async function putFileToGitHub(
   config: GitHubSyncConfig,
-  payload: DatabasePayload,
-  commitMessage = 'Update dashboard data via Admin'
+  repoPath: string,
+  contentObj: unknown,
+  commitMessage: string
 ): Promise<{ ok: boolean; error?: string }> {
   if (!config.token) {
     return {
@@ -80,7 +83,7 @@ export async function saveDatabaseToGitHub(
     };
   }
 
-  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${DATA_FILE_PATH}`;
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${repoPath}`;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${config.token}`,
@@ -107,7 +110,9 @@ export async function saveDatabaseToGitHub(
       };
     }
 
-    const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2) + '\n');
+    const contentBase64 = utf8ToBase64(
+      JSON.stringify(contentObj, null, 2) + '\n'
+    );
 
     const putRes = await fetch(apiUrl, {
       method: 'PUT',
@@ -135,8 +140,116 @@ export async function saveDatabaseToGitHub(
   } catch (err) {
     return {
       ok: false,
-      error:
-        err instanceof Error ? err.message : 'Koneksi ke GitHub gagal.',
+      error: err instanceof Error ? err.message : 'Koneksi ke GitHub gagal.',
     };
   }
+}
+
+export async function fetchProjectIndexFromGitHub(
+  config: GitHubSyncConfig
+): Promise<ProjectSummary[] | null> {
+  const data = await fetchRawJsonFromGitHub<ProjectSummary[]>(
+    config,
+    PROJECTS_INDEX_PATH,
+    `${import.meta.env.BASE_URL}projects.json`
+  );
+  return Array.isArray(data) ? data : null;
+}
+
+export async function fetchProjectByIdFromGitHub(
+  config: GitHubSyncConfig,
+  projectId: string
+): Promise<ProjectDocument | null> {
+  const path = projectFilePath(projectId);
+  const data = await fetchRawJsonFromGitHub<ProjectDocument | DatabasePayload>(
+    config,
+    path,
+    `${import.meta.env.BASE_URL}projects/${projectId}.json`
+  );
+
+  if (isValidProjectDocument(data)) {
+    return {
+      id: data.id || projectId,
+      code: data.code || `#${projectId.toUpperCase()}`,
+      type: data.type || '🔨 Renovasi Total & Interior',
+      project: data.project,
+      milestones: data.milestones,
+      logs: data.logs,
+    };
+  }
+
+  return null;
+}
+
+export async function saveProjectToGitHub(
+  config: GitHubSyncConfig,
+  doc: ProjectDocument,
+  indexList: ProjectSummary[],
+  commitMessage: string
+): Promise<{ ok: boolean; error?: string }> {
+  const fileRes = await putFileToGitHub(
+    config,
+    projectFilePath(doc.id),
+    doc,
+    commitMessage
+  );
+  if (!fileRes.ok) return fileRes;
+
+  return putFileToGitHub(
+    config,
+    PROJECTS_INDEX_PATH,
+    indexList,
+    `Update projects index (${doc.project.title})`
+  );
+}
+
+export async function deleteProjectFromGitHub(
+  config: GitHubSyncConfig,
+  projectId: string,
+  nextIndexList: ProjectSummary[]
+): Promise<{ ok: boolean; error?: string }> {
+  if (!config.token) {
+    return {
+      ok: false,
+      error: 'GitHub Token belum diatur di Pengaturan Admin.',
+    };
+  }
+
+  const path = projectFilePath(projectId);
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${path}`;
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${config.token}`,
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    const getRes = await fetch(
+      `${apiUrl}?ref=${encodeURIComponent(config.branch)}&t=${Date.now()}`,
+      { headers, cache: 'no-store' }
+    );
+    if (getRes.ok) {
+      const existing = (await getRes.json()) as { sha?: string };
+      if (existing.sha) {
+        await fetch(apiUrl, {
+          method: 'DELETE',
+          headers,
+          body: JSON.stringify({
+            message: `Delete project ${projectId}`,
+            sha: existing.sha,
+            branch: config.branch,
+          }),
+        });
+      }
+    }
+  } catch {
+    // Even if file wasn't on GitHub yet, update index
+  }
+
+  return putFileToGitHub(
+    config,
+    PROJECTS_INDEX_PATH,
+    nextIndexList,
+    `Remove project ${projectId} from index`
+  );
 }

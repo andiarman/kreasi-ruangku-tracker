@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AdminProjectBar } from './components/AdminProjectBar';
+import { ClientPortalEmptyState } from './components/ClientPortalEmptyState';
 import { ClientReactionBar } from './components/ClientReactionBar';
 import { DailyLogsSection } from './components/DailyLogsSection';
 import { Header } from './components/Header';
@@ -18,31 +20,51 @@ import {
   DEFAULT_LOGS,
   DEFAULT_MILESTONES,
   DEFAULT_PROJECT,
+  DEFAULT_PROJECT_CODE,
+  DEFAULT_PROJECT_ID,
+  DEFAULT_PROJECT_TYPE,
   INITIAL_MASCOT_MESSAGE,
   MASCOT_QUOTES,
   STORAGE_KEY_ADMIN_CREDS,
   STORAGE_KEY_ADMIN_SESSION,
   STORAGE_KEY_GITHUB_SYNC,
-  STORAGE_KEY_LOGS,
-  STORAGE_KEY_MILESTONES,
-  STORAGE_KEY_PROJECT,
+  STORAGE_KEY_PROJECTS_INDEX,
+  STORAGE_KEY_PROJECTS_MAP,
 } from './data/defaultData';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import {
-  fetchDatabaseFromGitHub,
-  saveDatabaseToGitHub,
+  deleteProjectFromGitHub,
+  fetchProjectByIdFromGitHub,
+  fetchProjectIndexFromGitHub,
+  saveProjectToGitHub,
 } from './services/githubDb';
 import type {
   AdminCredentials,
   DailyLog,
-  DatabasePayload,
   GitHubSyncConfig,
   Milestone,
+  ProjectDocument,
   ProjectInfo,
+  ProjectSummary,
   ToastState,
   ToastType,
   ViewMode,
 } from './types';
+
+function getUrlProjectId(): string | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('project');
+    return raw ? raw.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+function generateProjectId(): string {
+  const year = new Date().getFullYear();
+  const suffix = Math.random().toString(36).substring(2, 6);
+  return `kr-${year}-${suffix}`;
+}
 
 export function App() {
   const [adminCreds, setAdminCreds] = useLocalStorage<AdminCredentials>(
@@ -64,24 +86,44 @@ export function App() {
   const [mode, setMode] = useState<ViewMode>(() =>
     isAdminLoggedIn ? 'admin' : 'client'
   );
-  const [project, setProject] = useLocalStorage<ProjectInfo>(
-    STORAGE_KEY_PROJECT,
-    DEFAULT_PROJECT
+
+  // Admin-only project index & local cache map
+  const [projectsIndex, setProjectsIndex] = useLocalStorage<ProjectSummary[]>(
+    STORAGE_KEY_PROJECTS_INDEX,
+    [
+      {
+        id: DEFAULT_PROJECT_ID,
+        code: DEFAULT_PROJECT_CODE,
+        type: DEFAULT_PROJECT_TYPE,
+        title: DEFAULT_PROJECT.title,
+        pm: DEFAULT_PROJECT.pm,
+        updatedAt: new Date().toISOString(),
+      },
+    ]
   );
-  const [milestones, setMilestones] = useLocalStorage<Milestone[]>(
-    STORAGE_KEY_MILESTONES,
-    DEFAULT_MILESTONES
+  const [projectsCache, setProjectsCache] = useLocalStorage<
+    Record<string, ProjectDocument>
+  >(STORAGE_KEY_PROJECTS_MAP, {});
+
+  const [urlProjectId, setUrlProjectId] = useState<string | null>(() =>
+    getUrlProjectId()
   );
-  const [logs, setLogs] = useLocalStorage<DailyLog[]>(
-    STORAGE_KEY_LOGS,
-    DEFAULT_LOGS
+  const [activeProjectId, setActiveProjectId] = useState<string>(
+    () => getUrlProjectId() || DEFAULT_PROJECT_ID
+  );
+  const [activeDoc, setActiveDoc] = useState<ProjectDocument | null>(null);
+  const [notFoundProjectId, setNotFoundProjectId] = useState<string | null>(
+    null
   );
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [mascotMessage, setMascotMessage] = useState(INITIAL_MASCOT_MESSAGE);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [projectModalState, setProjectModalState] = useState<{
+    open: boolean;
+    mode: 'create' | 'edit';
+  }>({ open: false, mode: 'edit' });
   const [isMilestoneModalOpen, setIsMilestoneModalOpen] = useState(false);
   const [editingMilestoneIdx, setEditingMilestoneIdx] = useState<number | null>(
     null
@@ -99,6 +141,8 @@ export function App() {
   });
   const toastTimerRef = useRef<number | null>(null);
 
+  const canEdit = mode === 'admin' && isAdminLoggedIn;
+
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current);
@@ -109,39 +153,97 @@ export function App() {
     }, 3500);
   }, []);
 
-  const loadFromGitHub = useCallback(
-    async (notify = false) => {
+  const loadSingleProject = useCallback(
+    async (projectId: string, notify = false) => {
       setIsSyncing(true);
-      const remoteData = await fetchDatabaseFromGitHub(githubConfig);
+      setNotFoundProjectId(null);
+
+      const remoteDoc = await fetchProjectByIdFromGitHub(
+        githubConfig,
+        projectId
+      );
       setIsSyncing(false);
 
-      if (remoteData) {
-        setProject(remoteData.project);
-        setMilestones(remoteData.milestones);
-        setLogs(remoteData.logs);
+      if (remoteDoc) {
+        setActiveDoc(remoteDoc);
+        setProjectsCache((prev) => ({ ...prev, [projectId]: remoteDoc }));
         if (notify) {
-          showToast('Data terbaru berhasil dimuat dari GitHub!', 'success');
+          showToast('Data proyek terbaru dimuat dari GitHub!', 'success');
         }
-      } else if (notify) {
-        showToast('Gagal memuat dari GitHub. Menampilkan data lokal.', 'info');
+        return true;
       }
+
+      const cached = projectsCache[projectId];
+      if (cached) {
+        setActiveDoc(cached);
+        if (notify) {
+          showToast('Menampilkan data proyek tersimpan lokal.', 'info');
+        }
+        return true;
+      }
+
+      setActiveDoc(null);
+      setNotFoundProjectId(projectId);
+      if (notify) {
+        showToast(`Proyek "${projectId}" tidak ditemukan.`, 'error');
+      }
+      return false;
     },
-    [githubConfig, setLogs, setMilestones, setProject, showToast]
+    [githubConfig, projectsCache, setProjectsCache, showToast]
   );
 
+  const loadAdminWorkspace = useCallback(
+    async (preferredProjectId?: string, notify = false) => {
+      setIsSyncing(true);
+      const remoteIndex = await fetchProjectIndexFromGitHub(githubConfig);
+      const nextIndex =
+        remoteIndex && remoteIndex.length > 0 ? remoteIndex : projectsIndex;
+
+      if (remoteIndex && remoteIndex.length > 0) {
+        setProjectsIndex(remoteIndex);
+      }
+
+      const targetId =
+        preferredProjectId &&
+        nextIndex.some((p) => p.id === preferredProjectId)
+          ? preferredProjectId
+          : nextIndex[0]?.id || DEFAULT_PROJECT_ID;
+
+      setActiveProjectId(targetId);
+      setIsSyncing(false);
+      await loadSingleProject(targetId, notify);
+    },
+    [
+      githubConfig,
+      loadSingleProject,
+      projectsIndex,
+      setProjectsIndex,
+    ]
+  );
+
+  // Initial load on mount
   useEffect(() => {
-    void loadFromGitHub(false);
-    // Only fetch once on initial mount
+    if (canEdit) {
+      void loadAdminWorkspace(urlProjectId || undefined, false);
+    } else if (urlProjectId) {
+      void loadSingleProject(urlProjectId, false);
+    }
+    // Run once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const syncToGitHub = useCallback(
+  const syncProjectDoc = useCallback(
     async (
-      payload: DatabasePayload,
+      nextDoc: ProjectDocument,
+      nextIndex: ProjectSummary[],
       commitMessage: string,
       localSuccessMsg: string,
       configOverride?: GitHubSyncConfig
     ) => {
+      setActiveDoc(nextDoc);
+      setProjectsIndex(nextIndex);
+      setProjectsCache((prev) => ({ ...prev, [nextDoc.id]: nextDoc }));
+
       const activeConfig = configOverride ?? githubConfig;
       if (!activeConfig.token) {
         showToast(
@@ -152,9 +254,10 @@ export function App() {
       }
 
       setIsSyncing(true);
-      const result = await saveDatabaseToGitHub(
+      const result = await saveProjectToGitHub(
         activeConfig,
-        payload,
+        nextDoc,
+        nextIndex,
         commitMessage
       );
       setIsSyncing(false);
@@ -162,17 +265,42 @@ export function App() {
       if (result.ok) {
         showToast(`${localSuccessMsg} & tersinkron ke GitHub!`, 'success');
       } else {
-        showToast(`Tersimpan lokal, tapi gagal sync GitHub: ${result.error}`, 'error');
+        showToast(
+          `Tersimpan lokal, tapi gagal sync GitHub: ${result.error}`,
+          'error'
+        );
       }
     },
-    [githubConfig, showToast]
+    [githubConfig, setProjectsCache, setProjectsIndex, showToast]
   );
 
-  const canEdit = mode === 'admin' && isAdminLoggedIn;
+  const buildUpdatedIndex = (
+    doc: ProjectDocument,
+    currentIndex: ProjectSummary[]
+  ): ProjectSummary[] => {
+    const summary: ProjectSummary = {
+      id: doc.id,
+      code: doc.code,
+      type: doc.type,
+      title: doc.project.title,
+      pm: doc.project.pm,
+      updatedAt: new Date().toISOString(),
+    };
+    const exists = currentIndex.some((p) => p.id === doc.id);
+    if (exists) {
+      return currentIndex.map((p) => (p.id === doc.id ? summary : p));
+    }
+    return [...currentIndex, summary];
+  };
 
   const handleModeChange = (nextMode: ViewMode) => {
     if (nextMode === 'client') {
       setMode('client');
+      if (!urlProjectId) {
+        setActiveDoc(null);
+      } else {
+        void loadSingleProject(urlProjectId, false);
+      }
       showToast('Beralih ke Mode Klien (Hanya Lihat)', 'info');
       return;
     }
@@ -183,6 +311,7 @@ export function App() {
     }
 
     setMode('admin');
+    void loadAdminWorkspace(activeProjectId, false);
     showToast('Beralih ke Mode Kontraktor/Admin (Akses Edit)', 'info');
   };
 
@@ -196,6 +325,7 @@ export function App() {
       }
       setIsLoginModalOpen(false);
       setMode('admin');
+      void loadAdminWorkspace(urlProjectId || activeProjectId, false);
       if (!githubConfig.token) {
         showToast(
           'Login berhasil! Buka Pengaturan untuk menghubungkan GitHub Token.',
@@ -217,11 +347,82 @@ export function App() {
       // Ignore sessionStorage error
     }
     setMode('client');
-    setIsProjectModalOpen(false);
+    setProjectModalState({ open: false, mode: 'edit' });
     setIsMilestoneModalOpen(false);
     setIsLogModalOpen(false);
     setIsSettingsModalOpen(false);
+
+    if (!urlProjectId) {
+      setActiveDoc(null);
+    } else {
+      void loadSingleProject(urlProjectId, false);
+    }
     showToast('Anda telah keluar dari Mode Admin.', 'info');
+  };
+
+  const handleOpenClientProjectCode = (projectId: string) => {
+    const nextUrl = `${window.location.pathname}?project=${encodeURIComponent(projectId)}`;
+    window.history.replaceState({}, '', nextUrl);
+    setUrlProjectId(projectId);
+    setActiveProjectId(projectId);
+    void loadSingleProject(projectId, true);
+  };
+
+  const handleSelectAdminProject = (projectId: string) => {
+    setActiveProjectId(projectId);
+    void loadSingleProject(projectId, false);
+  };
+
+  const handleCopyClientLink = async () => {
+    if (!activeDoc) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?project=${encodeURIComponent(activeDoc.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(`Link klien untuk "${activeDoc.project.title}" disalin!`, 'success');
+    } catch {
+      window.prompt('Salin link khusus klien berikut:', shareUrl);
+    }
+  };
+
+  const handleDeleteCurrentProject = async () => {
+    if (!canEdit || !activeDoc || projectsIndex.length <= 1) return;
+    if (
+      !window.confirm(
+        `Hapus proyek "${activeDoc.project.title}" secara permanen?`
+      )
+    ) {
+      return;
+    }
+
+    const deletedId = activeDoc.id;
+    const nextIndex = projectsIndex.filter((p) => p.id !== deletedId);
+    setProjectsIndex(nextIndex);
+    setProjectsCache((prev) => {
+      const copy = { ...prev };
+      delete copy[deletedId];
+      return copy;
+    });
+
+    if (githubConfig.token) {
+      setIsSyncing(true);
+      const res = await deleteProjectFromGitHub(
+        githubConfig,
+        deletedId,
+        nextIndex
+      );
+      setIsSyncing(false);
+      if (res.ok) {
+        showToast('Proyek dihapus & disinkronkan ke GitHub.', 'info');
+      } else {
+        showToast(`Dihapus lokal, gagal hapus di GitHub: ${res.error}`, 'error');
+      }
+    } else {
+      showToast('Proyek dihapus dari daftar lokal.', 'info');
+    }
+
+    const nextId = nextIndex[0].id;
+    setActiveProjectId(nextId);
+    void loadSingleProject(nextId, false);
   };
 
   const handleSaveAdminCredentials = (nextCreds: AdminCredentials) => {
@@ -235,10 +436,12 @@ export function App() {
     syncNow: boolean
   ) => {
     setGithubConfig(nextConfig);
-    if (syncNow) {
-      await syncToGitHub(
-        { project, milestones, logs },
-        'Sync dashboard data from Admin Settings',
+    if (syncNow && activeDoc) {
+      const nextIndex = buildUpdatedIndex(activeDoc, projectsIndex);
+      await syncProjectDoc(
+        activeDoc,
+        nextIndex,
+        `Sync project ${activeDoc.id} from Admin Settings`,
         'Pengaturan GitHub disimpan',
         nextConfig
       );
@@ -254,13 +457,50 @@ export function App() {
     setMascotMessage(MASCOT_QUOTES[randomIndex]);
   };
 
-  const handleSaveProject = (updated: ProjectInfo) => {
+  const handleSaveProjectModal = (
+    updatedInfo: ProjectInfo,
+    projectType: string
+  ) => {
     if (!canEdit) return;
-    setProject(updated);
-    setIsProjectModalOpen(false);
-    void syncToGitHub(
-      { project: updated, milestones, logs },
-      'Update project info via Admin',
+
+    if (projectModalState.mode === 'create') {
+      const newId = generateProjectId();
+      const newDoc: ProjectDocument = {
+        id: newId,
+        code: `#${newId.toUpperCase()}`,
+        type: projectType,
+        project: updatedInfo,
+        milestones: DEFAULT_MILESTONES.map((m) => ({
+          ...m,
+          status: 'Belum Dimulai',
+          progress: 0,
+        })),
+        logs: [],
+      };
+      const nextIndex = buildUpdatedIndex(newDoc, projectsIndex);
+      setActiveProjectId(newId);
+      setProjectModalState({ open: false, mode: 'edit' });
+      void syncProjectDoc(
+        newDoc,
+        nextIndex,
+        `Create new project: ${updatedInfo.title}`,
+        `Proyek "${updatedInfo.title}" dibuat`
+      );
+      return;
+    }
+
+    if (!activeDoc) return;
+    const nextDoc: ProjectDocument = {
+      ...activeDoc,
+      type: projectType,
+      project: updatedInfo,
+    };
+    const nextIndex = buildUpdatedIndex(nextDoc, projectsIndex);
+    setProjectModalState({ open: false, mode: 'edit' });
+    void syncProjectDoc(
+      nextDoc,
+      nextIndex,
+      `Update project info: ${updatedInfo.title}`,
       'Informasi proyek diperbarui'
     );
   };
@@ -278,73 +518,109 @@ export function App() {
   };
 
   const handleSaveMilestone = (milestone: Milestone) => {
-    if (!canEdit) return;
+    if (!canEdit || !activeDoc) return;
     const isEdit = editingMilestoneIdx !== null;
     const nextMilestones = isEdit
-      ? milestones.map((m, i) => (i === editingMilestoneIdx ? milestone : m))
-      : [...milestones, milestone];
+      ? activeDoc.milestones.map((m, i) =>
+          i === editingMilestoneIdx ? milestone : m
+        )
+      : [...activeDoc.milestones, milestone];
 
-    setMilestones(nextMilestones);
+    const nextDoc: ProjectDocument = {
+      ...activeDoc,
+      milestones: nextMilestones,
+    };
+    const nextIndex = buildUpdatedIndex(nextDoc, projectsIndex);
     setIsMilestoneModalOpen(false);
-    void syncToGitHub(
-      { project, milestones: nextMilestones, logs },
+    void syncProjectDoc(
+      nextDoc,
+      nextIndex,
       isEdit
-        ? `Update milestone: ${milestone.title}`
-        : `Add milestone: ${milestone.title}`,
+        ? `Update milestone (${activeDoc.id}): ${milestone.title}`
+        : `Add milestone (${activeDoc.id}): ${milestone.title}`,
       isEdit ? 'Tahapan berhasil diperbarui' : 'Tahapan baru ditambahkan'
     );
   };
 
   const handleDeleteMilestone = (index: number) => {
-    if (!canEdit) return;
+    if (!canEdit || !activeDoc) return;
     if (window.confirm('Apakah Anda yakin ingin menghapus tahapan ini?')) {
-      const nextMilestones = milestones.filter((_, i) => i !== index);
-      setMilestones(nextMilestones);
-      void syncToGitHub(
-        { project, milestones: nextMilestones, logs },
-        'Delete milestone via Admin',
+      const nextMilestones = activeDoc.milestones.filter((_, i) => i !== index);
+      const nextDoc: ProjectDocument = {
+        ...activeDoc,
+        milestones: nextMilestones,
+      };
+      const nextIndex = buildUpdatedIndex(nextDoc, projectsIndex);
+      void syncProjectDoc(
+        nextDoc,
+        nextIndex,
+        `Delete milestone (${activeDoc.id})`,
         'Tahapan telah dihapus'
       );
     }
   };
 
   const handleSaveDailyLog = (newLog: DailyLog) => {
-    if (!canEdit) return;
-    const nextLogs = [...logs, newLog];
-    setLogs(nextLogs);
+    if (!canEdit || !activeDoc) return;
+    const nextLogs = [...activeDoc.logs, newLog];
+    const nextDoc: ProjectDocument = {
+      ...activeDoc,
+      logs: nextLogs,
+    };
+    const nextIndex = buildUpdatedIndex(nextDoc, projectsIndex);
     setIsLogModalOpen(false);
-    void syncToGitHub(
-      { project, milestones, logs: nextLogs },
-      `Add daily log: ${newLog.title}`,
+    void syncProjectDoc(
+      nextDoc,
+      nextIndex,
+      `Add daily log (${activeDoc.id}): ${newLog.title}`,
       'Dokumentasi harian berhasil diunggah'
     );
   };
 
   const handleDeleteDailyLog = (id: string) => {
-    if (!canEdit) return;
+    if (!canEdit || !activeDoc) return;
     if (window.confirm('Hapus dokumentasi harian ini?')) {
-      const nextLogs = logs.filter((l) => l.id !== id);
-      setLogs(nextLogs);
-      void syncToGitHub(
-        { project, milestones, logs: nextLogs },
-        'Delete daily log via Admin',
+      const nextLogs = activeDoc.logs.filter((l) => l.id !== id);
+      const nextDoc: ProjectDocument = {
+        ...activeDoc,
+        logs: nextLogs,
+      };
+      const nextIndex = buildUpdatedIndex(nextDoc, projectsIndex);
+      void syncProjectDoc(
+        nextDoc,
+        nextIndex,
+        `Delete daily log (${activeDoc.id})`,
         'Dokumentasi dihapus'
       );
     }
   };
 
   const handleManualSyncToGitHub = () => {
-    if (!canEdit) return;
-    void syncToGitHub(
-      { project, milestones, logs },
-      'Manual update dashboard via Admin button',
+    if (!canEdit || !activeDoc) return;
+    const nextIndex = buildUpdatedIndex(activeDoc, projectsIndex);
+    void syncProjectDoc(
+      activeDoc,
+      nextIndex,
+      `Manual update project ${activeDoc.id}`,
       'Website berhasil diupdate'
     );
+  };
+
+  const handleRefresh = () => {
+    if (canEdit) {
+      void loadAdminWorkspace(activeProjectId, true);
+    } else if (urlProjectId) {
+      void loadSingleProject(urlProjectId, true);
+    }
   };
 
   const isUsingDefaultCreds =
     adminCreds.username === DEFAULT_ADMIN_CREDS.username &&
     adminCreds.password === DEFAULT_ADMIN_CREDS.password;
+
+  const fallbackProject = activeDoc?.project || DEFAULT_PROJECT;
+  const fallbackMilestones = activeDoc?.milestones || DEFAULT_MILESTONES;
+  const fallbackLogs = activeDoc?.logs || DEFAULT_LOGS;
 
   return (
     <>
@@ -354,50 +630,77 @@ export function App() {
         isSyncing={isSyncing}
         hasGitHubToken={Boolean(githubConfig.token)}
         onModeChange={handleModeChange}
-        onRefreshData={() => void loadFromGitHub(true)}
+        onRefreshData={handleRefresh}
         onSyncToGitHub={handleManualSyncToGitHub}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onLogout={handleAdminLogout}
       />
 
       <main className="max-w-6xl mx-auto w-full flex-grow space-y-6">
-        <ProjectHeaderCard
-          project={project}
-          milestones={milestones}
-          mode={canEdit ? 'admin' : 'client'}
-          onEditProject={() => {
-            if (canEdit) setIsProjectModalOpen(true);
-          }}
-        />
-
-        <MascotBanner
-          message={mascotMessage}
-          onNextQuote={handleNextMascotQuote}
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <MilestonesSection
-            milestones={milestones}
-            mode={canEdit ? 'admin' : 'client'}
-            onAdd={handleOpenAddMilestone}
-            onEdit={handleOpenEditMilestone}
-            onDelete={handleDeleteMilestone}
+        {canEdit && (
+          <AdminProjectBar
+            projects={projectsIndex}
+            activeProjectId={activeProjectId}
+            onSelectProject={handleSelectAdminProject}
+            onNewProject={() =>
+              setProjectModalState({ open: true, mode: 'create' })
+            }
+            onCopyClientLink={() => void handleCopyClientLink()}
+            onDeleteProject={() => void handleDeleteCurrentProject()}
           />
+        )}
 
-          <DailyLogsSection
-            logs={logs}
-            mode={canEdit ? 'admin' : 'client'}
-            onAddLog={() => {
-              if (canEdit) setIsLogModalOpen(true);
-            }}
-            onDeleteLog={handleDeleteDailyLog}
-            onOpenLightbox={(url, caption) => setLightbox({ url, caption })}
+        {!activeDoc ? (
+          <ClientPortalEmptyState
+            invalidProjectId={notFoundProjectId}
+            isLoading={isSyncing}
+            onOpenProjectCode={handleOpenClientProjectCode}
+            onAdminLoginClick={() => setIsLoginModalOpen(true)}
           />
-        </div>
+        ) : (
+          <>
+            <ProjectHeaderCard
+              projectCode={activeDoc.code}
+              projectType={activeDoc.type}
+              project={fallbackProject}
+              milestones={fallbackMilestones}
+              mode={canEdit ? 'admin' : 'client'}
+              onEditProject={() => {
+                if (canEdit)
+                  setProjectModalState({ open: true, mode: 'edit' });
+              }}
+            />
 
-        <ClientReactionBar
-          onReaction={(_type, msg) => showToast(msg, 'success')}
-        />
+            <MascotBanner
+              message={mascotMessage}
+              onNextQuote={handleNextMascotQuote}
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <MilestonesSection
+                milestones={fallbackMilestones}
+                mode={canEdit ? 'admin' : 'client'}
+                onAdd={handleOpenAddMilestone}
+                onEdit={handleOpenEditMilestone}
+                onDelete={handleDeleteMilestone}
+              />
+
+              <DailyLogsSection
+                logs={fallbackLogs}
+                mode={canEdit ? 'admin' : 'client'}
+                onAddLog={() => {
+                  if (canEdit) setIsLogModalOpen(true);
+                }}
+                onDeleteLog={handleDeleteDailyLog}
+                onOpenLightbox={(url, caption) => setLightbox({ url, caption })}
+              />
+            </div>
+
+            <ClientReactionBar
+              onReaction={(_type, msg) => showToast(msg, 'success')}
+            />
+          </>
+        )}
       </main>
 
       <footer className="max-w-6xl mx-auto w-full mt-8 text-center text-xs text-slate-500 font-medium pb-4">
@@ -427,16 +730,20 @@ export function App() {
       />
 
       <ProjectModal
-        isOpen={isProjectModalOpen && canEdit}
-        project={project}
-        onClose={() => setIsProjectModalOpen(false)}
-        onSave={handleSaveProject}
+        isOpen={projectModalState.open && canEdit}
+        mode={projectModalState.mode}
+        projectType={activeDoc?.type || DEFAULT_PROJECT_TYPE}
+        project={fallbackProject}
+        onClose={() => setProjectModalState({ open: false, mode: 'edit' })}
+        onSave={handleSaveProjectModal}
       />
 
       <MilestoneModal
         isOpen={isMilestoneModalOpen && canEdit}
         editingMilestone={
-          editingMilestoneIdx !== null ? milestones[editingMilestoneIdx] : null
+          editingMilestoneIdx !== null
+            ? fallbackMilestones[editingMilestoneIdx]
+            : null
         }
         onClose={() => setIsMilestoneModalOpen(false)}
         onSave={handleSaveMilestone}

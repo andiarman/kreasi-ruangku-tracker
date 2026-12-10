@@ -3,37 +3,59 @@ import type { ProjectInfo } from '../../types';
 
 interface ProjectModalProps {
   isOpen: boolean;
+  mode: 'create' | 'edit';
+  projectType: string;
   project: ProjectInfo;
   onClose: () => void;
-  onSave: (updated: ProjectInfo) => void;
+  onSave: (updated: ProjectInfo, projectType: string) => void;
 }
+
+const emptyProject: ProjectInfo = {
+  title: '',
+  address: '',
+  startDate: '',
+  endDate: '',
+  pm: '',
+};
 
 export function ProjectModal({
   isOpen,
+  mode,
+  projectType,
   project,
   onClose,
   onSave,
 }: ProjectModalProps) {
   const [form, setForm] = useState<ProjectInfo>(project);
+  const [typeLabel, setTypeLabel] = useState(projectType);
 
   useEffect(() => {
     if (isOpen) {
-      setForm(project);
+      if (mode === 'create') {
+        const today = new Date().toISOString().split('T')[0];
+        setForm({ ...emptyProject, startDate: today, endDate: today });
+        setTypeLabel('🔨 Renovasi Total & Interior');
+      } else {
+        setForm(project);
+        setTypeLabel(projectType);
+      }
     }
-  }, [isOpen, project]);
+  }, [isOpen, mode, project, projectType]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSave(form);
+    onSave(form, typeLabel.trim() || '🔨 Renovasi Total & Interior');
   };
 
   return (
     <div className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white neo-border rounded-3xl p-6 shadow-neo-lg max-w-md w-full space-y-4">
         <div className="flex justify-between items-center border-b-2 border-navyDark pb-2">
-          <h3 className="font-cute text-xl font-bold">Edit Informasi Proyek</h3>
+          <h3 className="font-cute text-xl font-bold">
+            {mode === 'create' ? 'Buat Proyek Baru' : 'Edit Informasi Proyek'}
+          </h3>
           <button
             type="button"
             onClick={onClose}
@@ -44,10 +66,22 @@ export function ProjectModal({
         </div>
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
+            <label className="font-bold block mb-1">Kategori / Jenis Proyek</label>
+            <input
+              type="text"
+              required
+              placeholder="misal: 🔨 Renovasi Total & Interior"
+              value={typeLabel}
+              onChange={(e) => setTypeLabel(e.target.value)}
+              className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
+            />
+          </div>
+          <div>
             <label className="font-bold block mb-1">Judul Proyek</label>
             <input
               type="text"
               required
+              placeholder="misal: Renovasi Rumah - Ibu Sari"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
@@ -58,6 +92,7 @@ export function ProjectModal({
             <input
               type="text"
               required
+              placeholder="Alamat lengkap lokasi proyek"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
@@ -94,6 +129,7 @@ export function ProjectModal({
             <input
               type="text"
               required
+              placeholder="Nama Project Manager"
               value={form.pm}
               onChange={(e) => setForm({ ...form, pm: e.target.value })}
               className="w-full bg-creamBg neo-border-sm p-2 rounded-xl font-semibold"
@@ -111,7 +147,7 @@ export function ProjectModal({
               type="submit"
               className="px-4 py-2 bg-popYellow font-bold rounded-xl neo-border-sm shadow-neo-sm cursor-pointer"
             >
-              Simpan
+              {mode === 'create' ? 'Buat Proyek' : 'Simpan'}
             </button>
           </div>
         </form>
