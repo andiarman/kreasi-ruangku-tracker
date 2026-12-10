@@ -1,54 +1,43 @@
 interface ClientReactionBarProps {
-  onReaction: (type: string, message: string) => void;
+  projectTitle?: string;
 }
 
-export function ClientReactionBar({ onReaction }: ClientReactionBarProps) {
+export function ClientReactionBar({ projectTitle }: ClientReactionBarProps) {
+  const waText = encodeURIComponent(
+    projectTitle
+      ? `Halo Petative Atelier, saya ingin bertanya mengenai proyek "${projectTitle}".`
+      : 'Halo Petative Atelier, saya ingin bertanya mengenai proyek saya.'
+  );
+  const whatsappUrl = `https://wa.me/6282237554346?text=${waText}`;
+  const instagramUrl = 'https://www.instagram.com/petative_atelier/';
+
   return (
     <section className="bg-white border border-[#E6DED5] rounded-3xl p-6 shadow-neo text-center space-y-3">
       <h4 className="font-cute text-xl md:text-2xl font-bold text-[#B8330A]">
-        💬 Punya Pertanyaan atau Tanggapan untuk Tim Kontraktor?
+        💬 Punya Pertanyaan Terkait Proyek Anda?
       </h4>
       <p className="text-xs text-[#73706B] max-w-lg mx-auto font-medium">
-        Klik tanggapan cepat di bawah atau kirim pesan langsung ke penanggung
-        jawab proyek Anda.
+        Hubungi tim <span className="font-semibold text-[#2E2D2C]">Petative Atelier</span> secara langsung melalui WhatsApp atau kunjungi Instagram kami.
       </p>
       <div className="flex flex-wrap justify-center items-center gap-3 pt-1">
-        <button
-          type="button"
-          onClick={() =>
-            onReaction(
-              'Mantap 👍',
-              'Terima kasih atas tanggapannya! Tim tukang jadi makin semangat! 🚀'
-            )
-          }
-          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-4 py-2.5 rounded-xl font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 cursor-pointer"
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-xl font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
         >
-          <span>👍 Mantap! Pengerjaan Rapi</span>
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            onReaction(
-              'Request Diskusi 💬',
-              'Pesan Anda tercatat! Penanggung jawab akan menghubungi Anda segera.'
-            )
-          }
-          className="bg-[#DD5B2B] hover:bg-[#B8330A] text-white px-4 py-2.5 rounded-xl font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 cursor-pointer"
+          <i className="fa-brands fa-whatsapp text-base" />
+          <span>WhatsApp (+62 822-3755-4346)</span>
+        </a>
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-5 py-2.5 rounded-xl font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 transition"
         >
-          <span>💬 Tanya Sesuatu / Diskusi</span>
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            onReaction(
-              'Request Revisi 📝',
-              'Catatan revisi diterima! Kami akan mengecek bagian yang dimaksud.'
-            )
-          }
-          className="bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border border-[#E6C7B5] px-4 py-2.5 rounded-xl font-semibold text-xs md:text-sm shadow-xs hover-bounce flex items-center gap-2 cursor-pointer"
-        >
-          <span>📝 Request Penyesuaian</span>
-        </button>
+          <i className="fa-brands fa-instagram text-base" />
+          <span>Instagram (@petative_atelier)</span>
+        </a>
       </div>
     </section>
   );

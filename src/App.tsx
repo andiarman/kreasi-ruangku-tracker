@@ -698,9 +698,7 @@ export function App() {
               />
             </div>
 
-            <ClientReactionBar
-              onReaction={(_type, msg) => showToast(msg, 'success')}
-            />
+            <ClientReactionBar projectTitle={fallbackProject.title} />
           </>
         )}
       </main>
