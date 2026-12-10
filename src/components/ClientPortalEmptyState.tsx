@@ -24,29 +24,29 @@ export function ClientPortalEmptyState({
   };
 
   return (
-    <section className="bg-white neo-border rounded-3xl p-8 md:p-10 shadow-neo text-center max-w-xl mx-auto my-6 space-y-5">
-      <div className="w-20 h-20 bg-popYellow neo-border rounded-2xl flex items-center justify-center text-4xl shadow-neo-sm mx-auto">
+    <section className="bg-white border border-[#E6DED5] rounded-3xl p-8 md:p-10 shadow-neo text-center max-w-xl mx-auto my-6 space-y-5">
+      <div className="w-20 h-20 bg-[#F5DFD3] border border-[#E6C7B5] rounded-2xl flex items-center justify-center text-4xl shadow-sm mx-auto">
         {isLoading ? '⏳' : invalidProjectId ? '🔍' : '🔒'}
       </div>
 
       {isLoading ? (
         <>
-          <h2 className="font-cute text-2xl font-bold text-navyDark">
+          <h2 className="font-cute text-2xl font-bold text-[#B8330A]">
             Memuat Data Proyek...
           </h2>
-          <p className="text-xs text-slate-600 font-medium">
+          <p className="text-xs text-[#73706B] font-medium">
             Mohon tunggu sebentar, sedang mengambil progres terbaru.
           </p>
         </>
       ) : (
         <>
           <div className="space-y-2">
-            <h2 className="font-cute text-2xl md:text-3xl font-bold text-navyDark">
+            <h2 className="font-cute text-2xl md:text-3xl font-bold text-[#B8330A]">
               {invalidProjectId
                 ? 'Proyek Tidak Ditemukan'
                 : 'Portal Progres Klien'}
             </h2>
-            <p className="text-xs md:text-sm text-slate-600 font-medium leading-relaxed">
+            <p className="text-xs md:text-sm text-[#73706B] font-medium leading-relaxed">
               {invalidProjectId
                 ? `Kode proyek "${invalidProjectId}" tidak ditemukan. Pastikan Anda menggunakan link lengkap dari kontraktor Anda.`
                 : 'Demi privasi antar klien, setiap proyek hanya dapat diakses melalui link khusus atau Kode Proyek yang dibagikan oleh tim Kreasi Ruangku.'}
@@ -62,21 +62,21 @@ export function ClientPortalEmptyState({
               placeholder="Masukkan ID Proyek (contoh: kr-2026-08)"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              className="flex-grow bg-creamBg neo-border-sm px-3 py-2.5 rounded-xl text-xs font-bold focus:outline-none"
+              className="flex-grow bg-[#F6F4EF] border border-[#E6DED5] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#2E2D2C] focus:outline-none focus:border-[#B8330A]"
             />
             <button
               type="submit"
-              className="bg-popMint hover:brightness-95 text-navyDark neo-border-sm px-4 py-2.5 rounded-xl font-cute font-bold text-xs shadow-neo-sm cursor-pointer shrink-0"
+              className="bg-[#B8330A] hover:bg-[#9A2A08] text-white px-4 py-2.5 rounded-xl font-semibold text-xs shadow-sm cursor-pointer shrink-0 transition"
             >
               Buka Proyek &rarr;
             </button>
           </form>
 
-          <div className="pt-3 border-t-2 border-dashed border-slate-200">
+          <div className="pt-3 border-t border-dashed border-[#E6DED5]">
             <button
               type="button"
               onClick={onAdminLoginClick}
-              className="text-xs font-bold text-slate-500 hover:text-popCoral underline cursor-pointer"
+              className="text-xs font-semibold text-[#73706B] hover:text-[#B8330A] underline cursor-pointer"
             >
               Anda Kontraktor / Admin? Masuk di sini
             </button>

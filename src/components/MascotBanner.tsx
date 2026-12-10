@@ -40,7 +40,6 @@ export function MascotBanner({
 
     const list: string[] = [];
 
-    // 1. Primary live status message based on latest stage & progress
     if (total > 0 && completed.length === total) {
       list.push(
         `Selamat! Seluruh ${total} tahapan proyek "${project.title}" telah selesai 100%! 🎉`
@@ -67,19 +66,16 @@ export function MascotBanner({
       );
     }
 
-    // 2. Overall progress breakdown
     list.push(
       `Ringkasan progres "${project.title}": ${avgProg}% keseluruhan (${completed.length} tahapan selesai, ${inProgress.length} sedang berjalan, ${pending.length} belum dimulai).`
     );
 
-    // 3. Active stage target detail (if any)
     if (latestActive) {
       list.push(
         `Fokus tahap berjalan: "${latestActive.title}" • Progres ${latestActive.progress}%${latestActive.target ? ` • Target: ${latestActive.target}` : ''}.`
       );
     }
 
-    // 4. Latest field documentation (if any)
     if (latestLog) {
       list.push(
         `Dokumentasi lapangan terakhir (${formatDateNice(latestLog.date)}): "${latestLog.title}" — ${latestLog.desc}`
@@ -89,7 +85,6 @@ export function MascotBanner({
     return list;
   }, [project, milestones, logs]);
 
-  // Reset back to primary live update whenever project/milestones/logs change
   useEffect(() => {
     setSummaryIndex(0);
   }, [project.title, milestones, logs]);
@@ -101,16 +96,16 @@ export function MascotBanner({
   };
 
   return (
-    <section className="bg-gradient-to-r from-indigo-50 via-white to-slate-50 border border-indigo-200/80 rounded-3xl p-4 md:p-5 shadow-neo flex flex-col md:flex-row items-center gap-4 relative">
-      <div className="w-14 h-14 md:w-16 md:h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-2xl md:text-3xl shadow-sm shrink-0">
+    <section className="bg-gradient-to-r from-[#F5DFD3]/60 via-white to-[#F6F4EF] border border-[#E6C7B5] rounded-3xl p-4 md:p-5 shadow-neo flex flex-col md:flex-row items-center gap-4 relative">
+      <div className="w-14 h-14 md:w-16 md:h-16 bg-[#B8330A] text-white rounded-2xl flex items-center justify-center text-2xl md:text-3xl shadow-sm shrink-0">
         🤖
       </div>
       <div className="flex-grow text-center md:text-left">
-        <div className="inline-flex items-center gap-1.5 bg-indigo-100/80 border border-indigo-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-indigo-700 mb-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+        <div className="inline-flex items-center gap-1.5 bg-[#F5DFD3] border border-[#E6C7B5] px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#8F2607] mb-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#B8330A]" />
           Update Progres Terakhir
         </div>
-        <p className="text-sm md:text-base text-slate-800 font-semibold leading-snug">
+        <p className="text-sm md:text-base text-[#2E2D2C] font-semibold leading-snug">
           &ldquo;{currentMessage}&rdquo;
         </p>
       </div>
@@ -118,7 +113,7 @@ export function MascotBanner({
         <button
           type="button"
           onClick={handleNextInsight}
-          className="bg-white hover:bg-indigo-600 hover:text-white text-slate-800 border border-slate-200 hover:border-indigo-600 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition"
+          className="bg-white hover:bg-[#B8330A] hover:text-white text-[#2E2D2C] border border-[#E6DED5] hover:border-[#B8330A] px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm hover-bounce shrink-0 cursor-pointer transition"
         >
           📋 Detail Lainnya
         </button>
