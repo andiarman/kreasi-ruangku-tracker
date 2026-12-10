@@ -1,10 +1,18 @@
-﻿[
-    {
-        "id":  "kr-2026-08",
-        "code":  "#KR-2026-08",
-        "type":  "🔨 Renovasi Total \u0026 Interior",
-        "title":  "Kejari",
-        "pm":  "Ir. Budi Sailhamilhamntoso",
-        "updatedAt":  "2026-12-10T18:55:41.3382657+08:00"
-    }
+[
+  {
+    "id": "kr-2026-08",
+    "code": "#KR-2026-08",
+    "type": "🔨 Renovasi Total & Interior",
+    "title": "Kejari",
+    "pm": "Ir. Budi Sailhamilhamntoso",
+    "updatedAt": "2026-12-10T18:55:41.3382657+08:00"
+  },
+  {
+    "id": "kr-2026-qpf2",
+    "code": "#KR-2026-QPF2",
+    "type": "babi",
+    "title": "babi",
+    "pm": "babi",
+    "updatedAt": "2026-12-10T10:59:55.618Z"
+  }
 ]
