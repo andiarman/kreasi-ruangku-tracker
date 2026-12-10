@@ -596,8 +596,12 @@ export async function exportProjectToPdf(
         }
       }
 
+      const hasMs = Boolean(log.milestoneTitle);
       const cardH =
-        14.5 + logDescLines.length * 4 + (imgInfo ? imgDrawH + 6 : 0);
+        14.5 +
+        (hasMs ? 5 : 0) +
+        logDescLines.length * 4 +
+        (imgInfo ? imgDrawH + 6 : 0);
 
       if (y + cardH > bottomLimit) {
         pdf.addPage();
@@ -618,18 +622,31 @@ export async function exportProjectToPdf(
       pdf.setTextColor(143, 38, 7);
       pdf.text(dateLabel, margin + 6, y + 6.5);
 
+      let textY = y + 12.5;
+      if (log.milestoneTitle) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(7.2);
+        pdf.setTextColor(115, 112, 107);
+        pdf.text(
+          `Tahapan: ${stripEmojis(log.milestoneTitle)}`,
+          margin + 3,
+          textY
+        );
+        textY += 5;
+      }
+
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(9.5);
       pdf.setTextColor(46, 45, 44);
-      pdf.text(stripEmojis(log.title), margin + 3, y + 12.5);
+      pdf.text(stripEmojis(log.title), margin + 3, textY);
 
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(8);
       pdf.setTextColor(87, 84, 79);
-      pdf.text(logDescLines, margin + 3, y + 16.8);
+      pdf.text(logDescLines, margin + 3, textY + 4.3);
 
       if (imgInfo) {
-        const imgY = y + 17.5 + logDescLines.length * 4;
+        const imgY = textY + 5 + logDescLines.length * 4;
         const imgX = margin + (contentW - imgDrawW) / 2;
         pdf.addImage(imgInfo.dataUrl, 'JPEG', imgX, imgY, imgDrawW, imgDrawH);
       }

@@ -726,6 +726,7 @@ export function App() {
 
               <DailyLogsSection
                 logs={fallbackLogs}
+                milestones={fallbackMilestones}
                 mode={effectiveViewMode}
                 onAddLog={() => {
                   if (canEdit && !isClientPreview) setIsLogModalOpen(true);
@@ -805,6 +806,7 @@ export function App() {
 
       <DailyLogModal
         isOpen={isLogModalOpen && canEdit}
+        milestones={fallbackMilestones}
         onClose={() => setIsLogModalOpen(false)}
         onSave={handleSaveDailyLog}
         onShowToast={showToast}

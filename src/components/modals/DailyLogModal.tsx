@@ -5,11 +5,12 @@
   type ChangeEvent,
   type FormEvent,
 } from 'react';
-import type { DailyLog, ToastType } from '../../types';
+import type { DailyLog, Milestone, ToastType } from '../../types';
 import { CameraCaptureModal } from './CameraCaptureModal';
 
 interface DailyLogModalProps {
   isOpen: boolean;
+  milestones: Milestone[];
   onClose: () => void;
   onSave: (log: DailyLog) => void;
   onShowToast: (message: string, type: ToastType) => void;
@@ -34,11 +35,13 @@ function buildTimestampLabel(dateStr: string): string {
 
 export function DailyLogModal({
   isOpen,
+  milestones,
   onClose,
   onSave,
   onShowToast,
 }: DailyLogModalProps) {
   const [date, setDate] = useState('');
+  const [milestoneTitle, setMilestoneTitle] = useState('');
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [image, setImage] = useState<string | null>(null);
@@ -51,6 +54,9 @@ export function DailyLogModal({
   useEffect(() => {
     if (isOpen) {
       setDate(new Date().toISOString().split('T')[0]);
+      const activeMs =
+        milestones.find((m) => m.status === 'Dalam Proses') || milestones[0];
+      setMilestoneTitle(activeMs ? activeMs.title : '');
       setTitle('');
       setDesc('');
       setImage(null);
@@ -185,6 +191,7 @@ export function DailyLogModal({
       title,
       desc,
       image,
+      milestoneTitle: milestoneTitle || undefined,
     });
   };
 
@@ -215,6 +222,23 @@ export function DailyLogModal({
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
               />
+            </div>
+            <div>
+              <label className="font-bold block mb-1">
+                Tahapan Pekerjaan Terkait
+              </label>
+              <select
+                value={milestoneTitle}
+                onChange={(e) => setMilestoneTitle(e.target.value)}
+                className="w-full bg-creamBg neo-border-sm p-2 rounded-sm font-semibold"
+              >
+                <option value="">Umum / Lintas Tahapan</option>
+                {milestones.map((ms, idx) => (
+                  <option key={`${ms.title}-${idx}`} value={ms.title}>
+                    {ms.title} ({ms.status})
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="font-bold block mb-1">

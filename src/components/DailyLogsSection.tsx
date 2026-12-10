@@ -1,9 +1,10 @@
 ﻿import { useState } from 'react';
-import type { DailyLog, ViewMode } from '../types';
+import type { DailyLog, Milestone, ViewMode } from '../types';
 import { formatDateNice } from '../utils/format';
 
 interface DailyLogsSectionProps {
   logs: DailyLog[];
+  milestones: Milestone[];
   mode: ViewMode;
   onAddLog: () => void;
   onDeleteLog: (id: string) => void;
@@ -12,19 +13,26 @@ interface DailyLogsSectionProps {
 
 export function DailyLogsSection({
   logs,
+  milestones,
   mode,
   onAddLog,
   onDeleteLog,
   onOpenLightbox,
 }: DailyLogsSectionProps) {
   const [dateFilter, setDateFilter] = useState('');
+  const [milestoneFilter, setMilestoneFilter] = useState('');
 
   const sortedLogs = [...logs].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
-  const filteredLogs = dateFilter
-    ? sortedLogs.filter((log) => log.date === dateFilter)
-    : sortedLogs;
+
+  const filteredLogs = sortedLogs.filter((log) => {
+    if (dateFilter && log.date !== dateFilter) return false;
+    if (milestoneFilter && log.milestoneTitle !== milestoneFilter) return false;
+    return true;
+  });
+
+  const hasFilter = Boolean(dateFilter || milestoneFilter);
 
   return (
     <section className="lg:col-span-5 bg-white border border-[#E6DED5] rounded-md p-5 md:p-6 shadow-neo space-y-4">
@@ -55,25 +63,51 @@ export function DailyLogsSection({
         </div>
       )}
 
-      {/* Date Filter Input */}
-      <div className="flex items-center gap-2 bg-[#F6F4EF] border border-[#E6DED5] p-2 rounded-sm">
-        <i className="fa-solid fa-filter text-[#B8330A] text-xs pl-1.5" />
-        <span className="text-xs font-semibold text-[#73706B]">
-          Filter Tanggal:
-        </span>
-        <input
-          type="date"
-          value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
-          className="bg-white border border-[#E6DED5] rounded-sm text-xs font-semibold text-[#2E2D2C] px-2 py-1 flex-grow focus:outline-none focus:border-[#B8330A]"
-        />
-        <button
-          type="button"
-          onClick={() => setDateFilter('')}
-          className="text-[11px] font-semibold text-[#73706B] hover:text-[#B8330A] px-1.5 cursor-pointer"
-        >
-          Reset
-        </button>
+      {/* Date & Stage Filter Inputs */}
+      <div className="bg-[#F6F4EF] border border-[#E6DED5] p-2 rounded-sm space-y-2">
+        <div className="flex items-center gap-2">
+          <i className="fa-solid fa-filter text-[#B8330A] text-xs pl-1.5" />
+          <span className="text-xs font-semibold text-[#73706B] shrink-0">
+            Tanggal:
+          </span>
+          <input
+            type="date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            className="bg-white border border-[#E6DED5] rounded-sm text-xs font-semibold text-[#2E2D2C] px-2 py-1 flex-grow focus:outline-none focus:border-[#B8330A]"
+          />
+          {hasFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setDateFilter('');
+                setMilestoneFilter('');
+              }}
+              className="text-[11px] font-semibold text-[#B8330A] hover:underline px-1.5 cursor-pointer shrink-0"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <i className="fa-solid fa-list-check text-[#B8330A] text-xs pl-1.5" />
+          <span className="text-xs font-semibold text-[#73706B] shrink-0">
+            Tahapan:
+          </span>
+          <select
+            value={milestoneFilter}
+            onChange={(e) => setMilestoneFilter(e.target.value)}
+            className="bg-white border border-[#E6DED5] rounded-sm text-xs font-semibold text-[#2E2D2C] px-2 py-1 flex-grow min-w-0 focus:outline-none focus:border-[#B8330A] cursor-pointer"
+          >
+            <option value="">Semua Tahapan</option>
+            {milestones.map((ms, idx) => (
+              <option key={`filter-${ms.title}-${idx}`} value={ms.title}>
+                {ms.title}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Log Feed Container */}
@@ -91,7 +125,7 @@ export function DailyLogsSection({
               key={log.id}
               className="bg-[#F6F4EF]/75 border border-[#E6DED5] p-4 rounded-md space-y-2.5 relative"
             >
-              <div className="flex justify-between items-center border-b border-[#E6DED5] pb-2">
+              <div className="flex justify-between items-center gap-2 border-b border-[#E6DED5] pb-2">
                 <span className="font-semibold text-xs bg-[#F5DFD3] text-[#8F2607] border border-[#E6C7B5] px-2.5 py-0.5 rounded-sm">
                   📅 {formatDateNice(log.date)}
                 </span>
@@ -105,6 +139,14 @@ export function DailyLogsSection({
                   </button>
                 )}
               </div>
+
+              {log.milestoneTitle && (
+                <div className="inline-flex items-center gap-1.5 bg-white border border-[#E6DED5] text-[#3F3F40] px-2 py-0.5 rounded-sm text-[11px] font-semibold">
+                  <i className="fa-solid fa-diagram-project text-[#B8330A] text-[10px]" />
+                  <span>{log.milestoneTitle}</span>
+                </div>
+              )}
+
               <h5 className="font-bold text-sm text-[#2E2D2C]">{log.title}</h5>
               <p className="text-xs text-[#57544F] leading-relaxed">
                 {log.desc}

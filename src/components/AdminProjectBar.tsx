@@ -62,8 +62,8 @@ export function AdminProjectBar({
   }
 
   return (
-    <section className="bg-white border border-[#E6DED5] rounded-md px-4 py-3 shadow-neo flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-grow">
+    <section className="bg-white border border-[#E6DED5] rounded-md px-4 py-3 shadow-neo flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-grow min-w-0">
         <span className="font-semibold text-xs text-[#73706B] flex items-center gap-1.5 shrink-0">
           <i className="fa-solid fa-folder-open text-[#B8330A]" /> Kelola
           Proyek ({projects.length}):
@@ -71,7 +71,7 @@ export function AdminProjectBar({
         <select
           value={activeProjectId}
           onChange={(e) => onSelectProject(e.target.value)}
-          className="bg-[#F6F4EF] border border-[#E6DED5] rounded-sm px-3 py-2 text-xs font-semibold text-[#2E2D2C] flex-grow max-w-md focus:outline-none focus:border-[#B8330A] cursor-pointer"
+          className="bg-[#F6F4EF] border border-[#E6DED5] rounded-sm px-3 py-2 text-xs font-semibold text-[#2E2D2C] flex-grow min-w-0 lg:max-w-xs focus:outline-none focus:border-[#B8330A] cursor-pointer"
         >
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -81,7 +81,7 @@ export function AdminProjectBar({
         </select>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={onNewProject}

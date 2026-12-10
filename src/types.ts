@@ -26,6 +26,7 @@ export interface DailyLog {
   title: string;
   desc: string;
   image: string | null;
+  milestoneTitle?: string;
 }
 
 export type ToastType = 'success' | 'error' | 'info';
