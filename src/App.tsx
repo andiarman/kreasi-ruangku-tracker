@@ -13,6 +13,7 @@ import { Toast } from './components/Toast';
 import { AdminLoginModal } from './components/modals/AdminLoginModal';
 import { AdminSettingsModal } from './components/modals/AdminSettingsModal';
 import { DailyLogModal } from './components/modals/DailyLogModal';
+import { GoogleWorkspaceModal } from './components/modals/GoogleWorkspaceModal';
 import { LightboxModal } from './components/modals/LightboxModal';
 import { MilestoneModal } from './components/modals/MilestoneModal';
 import { ProjectModal } from './components/modals/ProjectModal';
@@ -58,6 +59,14 @@ function getUrlProjectId(): string | null {
     return raw ? raw.trim().toLowerCase() : null;
   } catch {
     return null;
+  }
+}
+
+function isUrlEmbedMode(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('embed') === '1';
+  } catch {
+    return false;
   }
 }
 
@@ -124,6 +133,8 @@ export function App() {
   const [isPortfolioView, setIsPortfolioView] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isGoogleWorkspaceModalOpen, setIsGoogleWorkspaceModalOpen] =
+    useState(false);
   const [projectModalState, setProjectModalState] = useState<{
     open: boolean;
     mode: 'create' | 'edit';
@@ -148,6 +159,7 @@ export function App() {
   const canEdit = mode === 'admin' && isAdminLoggedIn;
   const effectiveViewMode: ViewMode =
     canEdit && !isClientPreview ? 'admin' : 'client';
+  const isEmbedView = isUrlEmbedMode() && !canEdit;
 
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
     if (toastTimerRef.current) {
@@ -695,18 +707,20 @@ export function App() {
       </div>
 
       <div className="relative z-10 flex flex-col justify-between flex-grow">
-      <Header
-        mode={canEdit ? 'admin' : 'client'}
-        isAdminLoggedIn={isAdminLoggedIn}
-        isClientPreview={isClientPreview}
-        isSyncing={isSyncing}
-        hasGitHubToken={Boolean(githubConfig.token)}
-        onModeChange={handleModeChange}
-        onRefreshData={handleRefresh}
-        onSyncToGitHub={handleManualSyncToGitHub}
-        onOpenSettings={() => setIsSettingsModalOpen(true)}
-        onLogout={handleAdminLogout}
-      />
+      {!isEmbedView && (
+        <Header
+          mode={canEdit ? 'admin' : 'client'}
+          isAdminLoggedIn={isAdminLoggedIn}
+          isClientPreview={isClientPreview}
+          isSyncing={isSyncing}
+          hasGitHubToken={Boolean(githubConfig.token)}
+          onModeChange={handleModeChange}
+          onRefreshData={handleRefresh}
+          onSyncToGitHub={handleManualSyncToGitHub}
+          onOpenSettings={() => setIsSettingsModalOpen(true)}
+          onLogout={handleAdminLogout}
+        />
+      )}
 
       <main className="max-w-6xl mx-auto w-full flex-grow space-y-6">
         {canEdit && (
@@ -723,6 +737,7 @@ export function App() {
             }
             onCopyClientLink={() => void handleCopyClientLink()}
             onExportPdf={() => void handleExportPdf()}
+            onOpenGoogleWorkspace={() => setIsGoogleWorkspaceModalOpen(true)}
             onToggleClientPreview={() => {
               setIsPortfolioView(false);
               setIsClientPreview((prev) => !prev);
@@ -794,34 +809,38 @@ export function App() {
               />
             </div>
 
-            <ClientReactionBar
-              projectTitle={fallbackProject.title}
-              pmName={fallbackProject.pm}
-              pmPhone={fallbackProject.pmPhone}
-            />
+            {!isEmbedView && (
+              <ClientReactionBar
+                projectTitle={fallbackProject.title}
+                pmName={fallbackProject.pm}
+                pmPhone={fallbackProject.pmPhone}
+              />
+            )}
           </>
         )}
       </main>
 
-      <footer className="max-w-6xl mx-auto w-full mt-8 text-center text-xs text-[#73706B] font-medium pb-4">
-        <p>
-          &copy; 2026 Petative Atelier &bull; Architecture &amp; Interior
-          Project Tracker
-          {!isAdminLoggedIn && (
-            <>
-              {' '}
-              &bull;{' '}
-              <button
-                type="button"
-                onClick={() => setIsLoginModalOpen(true)}
-                className="underline hover:text-[#B8330A] cursor-pointer"
-              >
-                Admin
-              </button>
-            </>
-          )}
-        </p>
-      </footer>
+      {!isEmbedView && (
+        <footer className="max-w-6xl mx-auto w-full mt-8 text-center text-xs text-[#73706B] font-medium pb-4">
+          <p>
+            &copy; 2026 Petative Atelier &bull; Architecture &amp; Interior
+            Project Tracker
+            {!isAdminLoggedIn && (
+              <>
+                {' '}
+                &bull;{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="underline hover:text-[#B8330A] cursor-pointer"
+                >
+                  Admin
+                </button>
+              </>
+            )}
+          </p>
+        </footer>
+      )}
 
       <AdminLoginModal
         isOpen={isLoginModalOpen}
@@ -868,6 +887,15 @@ export function App() {
         onClose={() => setIsLogModalOpen(false)}
         onSave={handleSaveDailyLog}
         onShowToast={showToast}
+      />
+
+      <GoogleWorkspaceModal
+        isOpen={isGoogleWorkspaceModalOpen && canEdit}
+        projectId={activeProjectId}
+        projectTitle={fallbackProject.title}
+        githubConfig={githubConfig}
+        onClose={() => setIsGoogleWorkspaceModalOpen(false)}
+        onShowToast={(msg) => showToast(msg, 'success')}
       />
 
       <LightboxModal

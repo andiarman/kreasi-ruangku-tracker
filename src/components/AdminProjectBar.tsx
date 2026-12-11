@@ -8,6 +8,7 @@
   Eye20Regular,
   FolderOpen20Regular,
   Link20Regular,
+  Table20Regular,
 } from '@fluentui/react-icons';
 import type { ProjectSummary } from '../types';
 
@@ -22,6 +23,7 @@ interface AdminProjectBarProps {
   onNewProject: () => void;
   onCopyClientLink: () => void;
   onExportPdf: () => void;
+  onOpenGoogleWorkspace: () => void;
   onToggleClientPreview: () => void;
   onTogglePortfolioView: () => void;
   onDeleteProject: () => void;
@@ -38,6 +40,7 @@ export function AdminProjectBar({
   onNewProject,
   onCopyClientLink,
   onExportPdf,
+  onOpenGoogleWorkspace,
   onToggleClientPreview,
   onTogglePortfolioView,
   onDeleteProject,
@@ -146,6 +149,15 @@ export function AdminProjectBar({
             <DocumentPdf20Regular className="w-4 h-4 text-[#B8330A]" />
           )}
           <span>{isExportingPdf ? 'Membuat PDF...' : 'Export PDF'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenGoogleWorkspace}
+          className="bg-white hover:bg-[#F5DFD3] text-[#2E2D2C] border border-[#E6DED5] px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition"
+          title="Live sync ke Google Sheets, Docs, Slides & Link Embed"
+        >
+          <Table20Regular className="w-4 h-4 text-[#16A34A]" />
+          <span>Google / Embed</span>
         </button>
         {projects.length > 1 && (
           <button
