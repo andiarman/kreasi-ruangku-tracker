@@ -120,7 +120,7 @@ export async function renderStampedPhotoFromSource(
   dateStr: string,
   withWatermark = true
 ): Promise<string> {
-  const maxDim = 1400;
+  const maxDim = 1200;
   let width = srcWidth;
   let height = srcHeight;
 
@@ -153,7 +153,11 @@ export async function renderStampedPhotoFromSource(
     );
   }
 
-  return canvas.toDataURL('image/jpeg', 0.85);
+  const webpUrl = canvas.toDataURL('image/webp', 0.78);
+  if (webpUrl.startsWith('data:image/webp')) {
+    return webpUrl;
+  }
+  return canvas.toDataURL('image/jpeg', 0.8);
 }
 
 export function renderStampedPhotoFromDataUrl(

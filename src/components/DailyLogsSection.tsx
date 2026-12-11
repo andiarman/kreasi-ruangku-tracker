@@ -173,7 +173,7 @@ export function DailyLogsSection({
                   <div className="absolute bottom-2 right-2 flex gap-1.5">
                     <a
                       href={log.image}
-                      download={`dokumentasi_${log.date}.jpg`}
+                      download={`dokumentasi_${log.date}.${log.image.startsWith('data:image/webp') ? 'webp' : 'jpg'}`}
                       className="bg-white/95 hover:bg-white text-[#2E2D2C] border border-[#E6DED5] px-3 py-1.5 rounded-sm text-xs font-semibold shadow-sm flex items-center gap-1 backdrop-blur-xs"
                       title="Unduh Foto"
                     >
