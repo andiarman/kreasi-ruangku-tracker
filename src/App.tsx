@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AdminPortfolioDashboard } from './components/AdminPortfolioDashboard';
 import { AdminProjectBar } from './components/AdminProjectBar';
 import { ClientPortalEmptyState } from './components/ClientPortalEmptyState';
 import { ClientReactionBar } from './components/ClientReactionBar';
@@ -117,8 +118,10 @@ export function App() {
   );
 
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isLoadingAllProjects, setIsLoadingAllProjects] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isClientPreview, setIsClientPreview] = useState(false);
+  const [isPortfolioView, setIsPortfolioView] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [projectModalState, setProjectModalState] = useState<{
@@ -345,6 +348,7 @@ export function App() {
   const handleAdminLogout = () => {
     setIsAdminLoggedIn(false);
     setIsClientPreview(false);
+    setIsPortfolioView(false);
     try {
       sessionStorage.removeItem(STORAGE_KEY_ADMIN_SESSION);
     } catch {
@@ -374,7 +378,49 @@ export function App() {
 
   const handleSelectAdminProject = (projectId: string) => {
     setActiveProjectId(projectId);
+    setIsPortfolioView(false);
     void loadSingleProject(projectId, false);
+  };
+
+  const handleLoadAllProjectsForPortfolio = useCallback(
+    async (forceRefresh = false) => {
+      setIsLoadingAllProjects(true);
+      const remoteIndex = await fetchProjectIndexFromGitHub(githubConfig);
+      const list =
+        remoteIndex && remoteIndex.length > 0 ? remoteIndex : projectsIndex;
+      if (remoteIndex && remoteIndex.length > 0) {
+        setProjectsIndex(remoteIndex);
+      }
+
+      const targets = forceRefresh
+        ? list
+        : list.filter((p) => !projectsCache[p.id]);
+
+      if (targets.length > 0) {
+        const fetched = await Promise.all(
+          targets.map((p) => fetchProjectByIdFromGitHub(githubConfig, p.id))
+        );
+        setProjectsCache((prev) => {
+          const next = { ...prev };
+          fetched.forEach((doc) => {
+            if (doc) next[doc.id] = doc;
+          });
+          return next;
+        });
+      }
+      setIsLoadingAllProjects(false);
+    },
+    [githubConfig, projectsCache, projectsIndex, setProjectsCache, setProjectsIndex]
+  );
+
+  const handleTogglePortfolioView = () => {
+    setIsPortfolioView((prev) => {
+      const next = !prev;
+      if (next) {
+        void handleLoadAllProjectsForPortfolio(false);
+      }
+      return next;
+    });
   };
 
   const handleCopyClientLink = async () => {
@@ -669,6 +715,7 @@ export function App() {
             activeProjectId={activeProjectId}
             activeProjectTitle={fallbackProject.title}
             isClientPreview={isClientPreview}
+            isPortfolioView={isPortfolioView}
             isExportingPdf={isExportingPdf}
             onSelectProject={handleSelectAdminProject}
             onNewProject={() =>
@@ -676,14 +723,25 @@ export function App() {
             }
             onCopyClientLink={() => void handleCopyClientLink()}
             onExportPdf={() => void handleExportPdf()}
-            onToggleClientPreview={() =>
-              setIsClientPreview((prev) => !prev)
-            }
+            onToggleClientPreview={() => {
+              setIsPortfolioView(false);
+              setIsClientPreview((prev) => !prev);
+            }}
+            onTogglePortfolioView={handleTogglePortfolioView}
             onDeleteProject={() => void handleDeleteCurrentProject()}
           />
         )}
 
-        {!activeDoc ? (
+        {canEdit && isPortfolioView && !isClientPreview ? (
+          <AdminPortfolioDashboard
+            projectsIndex={projectsIndex}
+            projectsMap={projectsCache}
+            activeProjectId={activeProjectId}
+            isLoadingAll={isLoadingAllProjects}
+            onSelectProject={handleSelectAdminProject}
+            onRefreshAll={() => void handleLoadAllProjectsForPortfolio(true)}
+          />
+        ) : !activeDoc ? (
           <ClientPortalEmptyState
             invalidProjectId={notFoundProjectId}
             isLoading={isSyncing}

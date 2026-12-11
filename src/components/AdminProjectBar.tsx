@@ -2,6 +2,7 @@
   Add20Regular,
   ArrowLeft20Regular,
   ArrowSync20Regular,
+  DataTrending20Regular,
   Delete20Regular,
   DocumentPdf20Regular,
   Eye20Regular,
@@ -15,12 +16,14 @@ interface AdminProjectBarProps {
   activeProjectId: string;
   activeProjectTitle: string;
   isClientPreview: boolean;
+  isPortfolioView: boolean;
   isExportingPdf: boolean;
   onSelectProject: (projectId: string) => void;
   onNewProject: () => void;
   onCopyClientLink: () => void;
   onExportPdf: () => void;
   onToggleClientPreview: () => void;
+  onTogglePortfolioView: () => void;
   onDeleteProject: () => void;
 }
 
@@ -29,12 +32,14 @@ export function AdminProjectBar({
   activeProjectId,
   activeProjectTitle,
   isClientPreview,
+  isPortfolioView,
   isExportingPdf,
   onSelectProject,
   onNewProject,
   onCopyClientLink,
   onExportPdf,
   onToggleClientPreview,
+  onTogglePortfolioView,
   onDeleteProject,
 }: AdminProjectBarProps) {
   if (isClientPreview) {
@@ -92,6 +97,19 @@ export function AdminProjectBar({
       </div>
 
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onTogglePortfolioView}
+          className={`px-3 py-2 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition border ${
+            isPortfolioView
+              ? 'bg-[#2E2D2C] text-white border-[#2E2D2C]'
+              : 'bg-[#F5DFD3] hover:bg-[#EED0C0] text-[#8F2607] border-[#E6C7B5]'
+          }`}
+          title="Lihat dashboard perkembangan semua proyek dengan grafik Kurva-S"
+        >
+          <DataTrending20Regular className="w-4 h-4" />
+          <span>{isPortfolioView ? 'Kembali ke Editor' : 'Dashboard Proyek'}</span>
+        </button>
         <button
           type="button"
           onClick={onNewProject}
