@@ -3,9 +3,11 @@ import type {
   GitHubSyncConfig,
   ProjectDocument,
   ProjectSummary,
+  SiteContent,
 } from '../types';
 
 const PROJECTS_INDEX_PATH = 'public/projects.json';
+const SITE_CONTENT_PATH = 'public/site.json';
 
 function projectFilePath(projectId: string): string {
   return `public/projects/${projectId}.json`;
@@ -252,4 +254,31 @@ export async function deleteProjectFromGitHub(
     nextIndexList,
     `Remove project ${projectId} from index`
   );
+}
+
+export async function fetchSiteContentFromGitHub(
+  config: GitHubSyncConfig
+): Promise<SiteContent | null> {
+  const data = await fetchRawJsonFromGitHub<SiteContent>(
+    config,
+    SITE_CONTENT_PATH,
+    `${import.meta.env.BASE_URL}site.json`
+  );
+  if (
+    data &&
+    Array.isArray(data.gallery) &&
+    data.about &&
+    Array.isArray(data.team)
+  ) {
+    return data;
+  }
+  return null;
+}
+
+export async function saveSiteContentToGitHub(
+  config: GitHubSyncConfig,
+  siteContent: SiteContent,
+  commitMessage = 'Update Petative Atelier Gallery, About & Team'
+): Promise<{ ok: boolean; error?: string }> {
+  return putFileToGitHub(config, SITE_CONTENT_PATH, siteContent, commitMessage);
 }

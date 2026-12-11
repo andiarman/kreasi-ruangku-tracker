@@ -4,6 +4,7 @@ import type {
   GitHubSyncConfig,
   Milestone,
   ProjectInfo,
+  SiteContent,
 } from '../types';
 
 export const STORAGE_KEY_PROJECT = 'kresi_project_data';
@@ -15,6 +16,68 @@ export const STORAGE_KEY_GITHUB_SYNC = 'kreasi_github_sync';
 export const STORAGE_KEY_PROJECTS_INDEX = 'kreasi_projects_index';
 export const STORAGE_KEY_ACTIVE_PROJECT_ID = 'kreasi_active_project_id';
 export const STORAGE_KEY_PROJECTS_MAP = 'kreasi_projects_map';
+export const STORAGE_KEY_SITE_CONTENT = 'petative_site_content';
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  gallery: [
+    {
+      id: 'gal-1',
+      title: 'Courtyard Concrete Residence',
+      location: 'Jakarta Selatan',
+      category: 'Architecture & Interior',
+      description:
+        'Hunian tropis modern dengan material beton ekspos, bukaan kaca penuh, dan kolam courtyard di tengah bangunan.',
+      image: 'gallery/courtyard-showcase.jpg',
+      instagramUrl: 'https://www.instagram.com/petative_atelier/',
+    },
+    {
+      id: 'gal-2',
+      title: 'Minimalist Living & Dining Pavilion',
+      location: 'Kebayoran Baru, Jakarta',
+      category: 'Interior Design',
+      description:
+        'Penataan ruang keluarga terbuka dengan pencahayaan alami dan palet material hangat.',
+      image:
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
+      instagramUrl: 'https://www.instagram.com/petative_atelier/',
+    },
+    {
+      id: 'gal-3',
+      title: 'Warm Contemporary House',
+      location: 'BSD City, Tangerang',
+      category: 'Design & Build',
+      description:
+        'Perancangan dan pembangunan rumah tinggal dua lantai dengan fokus pada sirkulasi udara silang.',
+      image:
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+      instagramUrl: 'https://www.instagram.com/petative_atelier/',
+    },
+  ],
+  about: {
+    headline: 'Tentang Petative Atelier',
+    description:
+      'Petative Atelier adalah studio arsitektur dan interior yang berfokus pada perancangan ruang yang jujur secara material, fungsional, dan selaras dengan karakter penghuninya. Mulai dari tahap konsep desain, gambar kerja, hingga pelaksanaan konstruksi di lapangan, kami menjaga transparansi progres dan kualitas pengerjaan di setiap proyek.',
+    address: 'Architecture & Interior Studio • Indonesia',
+    instagram: 'https://www.instagram.com/petative_atelier/',
+    whatsapp: '+62 822-3755-4346',
+  },
+  team: [
+    {
+      id: 'team-1',
+      name: 'Ir. Budi Santoso',
+      role: 'Principal Architect & PM',
+      photo:
+        'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500&q=80',
+    },
+    {
+      id: 'team-2',
+      name: 'Ar. Rina Wijaya',
+      role: 'Lead Interior Designer',
+      photo:
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80',
+    },
+  ],
+};
 
 export const DEFAULT_PROJECT_ID = 'kr-2026-08';
 export const DEFAULT_PROJECT_CODE = '#KR-2026-08';

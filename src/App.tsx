@@ -5,6 +5,7 @@ import { ClientPortalEmptyState } from './components/ClientPortalEmptyState';
 import { ClientReactionBar } from './components/ClientReactionBar';
 import { DailyLogsSection } from './components/DailyLogsSection';
 import { Header } from './components/Header';
+import { HomeGalleryPage } from './components/HomeGalleryPage';
 import { MascotBanner } from './components/MascotBanner';
 import { MilestonesSection } from './components/MilestonesSection';
 import { ProjectHeaderCard } from './components/ProjectHeaderCard';
@@ -26,11 +27,13 @@ import {
   DEFAULT_PROJECT_CODE,
   DEFAULT_PROJECT_ID,
   DEFAULT_PROJECT_TYPE,
+  DEFAULT_SITE_CONTENT,
   STORAGE_KEY_ADMIN_CREDS,
   STORAGE_KEY_ADMIN_SESSION,
   STORAGE_KEY_GITHUB_SYNC,
   STORAGE_KEY_PROJECTS_INDEX,
   STORAGE_KEY_PROJECTS_MAP,
+  STORAGE_KEY_SITE_CONTENT,
 } from './data/defaultData';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { exportProjectToPdf } from './services/exportProjectPdf';
@@ -38,7 +41,9 @@ import {
   deleteProjectFromGitHub,
   fetchProjectByIdFromGitHub,
   fetchProjectIndexFromGitHub,
+  fetchSiteContentFromGitHub,
   saveProjectToGitHub,
+  saveSiteContentToGitHub,
 } from './services/githubDb';
 import type {
   AdminCredentials,
@@ -48,6 +53,7 @@ import type {
   ProjectDocument,
   ProjectInfo,
   ProjectSummary,
+  SiteContent,
   ToastState,
   ToastType,
   ViewMode,
@@ -114,10 +120,16 @@ export function App() {
   const [projectsCache, setProjectsCache] = useLocalStorage<
     Record<string, ProjectDocument>
   >(STORAGE_KEY_PROJECTS_MAP, {});
+  const [siteContent, setSiteContent] = useLocalStorage<SiteContent>(
+    STORAGE_KEY_SITE_CONTENT,
+    DEFAULT_SITE_CONTENT
+  );
 
   const [urlProjectId, setUrlProjectId] = useState<string | null>(() =>
     getUrlProjectId()
   );
+  const [showPortalModal, setShowPortalModal] = useState(false);
+  const [isHomeGalleryView, setIsHomeGalleryView] = useState(false);
   const [activeProjectId, setActiveProjectId] = useState<string>(
     () => getUrlProjectId() || DEFAULT_PROJECT_ID
   );
@@ -241,6 +253,9 @@ export function App() {
 
   // Initial load on mount
   useEffect(() => {
+    void fetchSiteContentFromGitHub(githubConfig).then((remoteSite) => {
+      if (remoteSite) setSiteContent(remoteSite);
+    });
     if (canEdit) {
       void loadAdminWorkspace(urlProjectId || undefined, false);
     } else if (urlProjectId) {
@@ -385,7 +400,34 @@ export function App() {
     window.history.replaceState({}, '', nextUrl);
     setUrlProjectId(projectId);
     setActiveProjectId(projectId);
+    setShowPortalModal(false);
     void loadSingleProject(projectId, true);
+  };
+
+  const handleUpdateSiteContent = async (
+    nextContent: SiteContent,
+    commitMsg: string
+  ) => {
+    setSiteContent(nextContent);
+    if (!githubConfig.token) {
+      showToast(
+        'Tersimpan lokal. Atur GitHub Token di Pengaturan agar tersinkron ke website.',
+        'info'
+      );
+      return;
+    }
+    setIsSyncing(true);
+    const res = await saveSiteContentToGitHub(
+      githubConfig,
+      nextContent,
+      commitMsg
+    );
+    setIsSyncing(false);
+    if (res.ok) {
+      showToast('Galeri & Tentang Kami tersinkron ke GitHub!', 'success');
+    } else {
+      showToast(`Tersimpan lokal, gagal sync GitHub: ${res.error}`, 'error');
+    }
   };
 
   const handleSelectAdminProject = (projectId: string) => {
@@ -731,7 +773,10 @@ export function App() {
             isClientPreview={isClientPreview}
             isPortfolioView={isPortfolioView}
             isExportingPdf={isExportingPdf}
-            onSelectProject={handleSelectAdminProject}
+            onSelectProject={(id) => {
+              setIsHomeGalleryView(false);
+              handleSelectAdminProject(id);
+            }}
             onNewProject={() =>
               setProjectModalState({ open: true, mode: 'create' })
             }
@@ -740,14 +785,44 @@ export function App() {
             onOpenGoogleWorkspace={() => setIsGoogleWorkspaceModalOpen(true)}
             onToggleClientPreview={() => {
               setIsPortfolioView(false);
+              setIsHomeGalleryView(false);
               setIsClientPreview((prev) => !prev);
             }}
-            onTogglePortfolioView={handleTogglePortfolioView}
+            onTogglePortfolioView={() => {
+              setIsHomeGalleryView(false);
+              handleTogglePortfolioView();
+            }}
             onDeleteProject={() => void handleDeleteCurrentProject()}
           />
         )}
 
-        {canEdit && isPortfolioView && !isClientPreview ? (
+        {canEdit && !isClientPreview && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setIsPortfolioView(false);
+                setIsHomeGalleryView((prev) => !prev);
+              }}
+              className="text-xs font-semibold px-3 py-1.5 rounded-sm border border-[#E6DED5] bg-white hover:bg-[#F5DFD3] text-[#2E2D2C] cursor-pointer transition"
+            >
+              {isHomeGalleryView
+                ? '← Kembali ke Editor Proyek'
+                : '🖼️ Kelola Galeri Depan, About & Tim'}
+            </button>
+          </div>
+        )}
+
+        {canEdit && isHomeGalleryView && !isClientPreview ? (
+          <HomeGalleryPage
+            siteContent={siteContent}
+            isAdmin={true}
+            onOpenClientPortal={() => setShowPortalModal(true)}
+            onUpdateSiteContent={(next, msg) =>
+              void handleUpdateSiteContent(next, msg)
+            }
+          />
+        ) : canEdit && isPortfolioView && !isClientPreview ? (
           <AdminPortfolioDashboard
             projectsIndex={projectsIndex}
             projectsMap={projectsCache}
@@ -757,12 +832,23 @@ export function App() {
             onRefreshAll={() => void handleLoadAllProjectsForPortfolio(true)}
           />
         ) : !activeDoc ? (
-          <ClientPortalEmptyState
-            invalidProjectId={notFoundProjectId}
-            isLoading={isSyncing}
-            onOpenProjectCode={handleOpenClientProjectCode}
-            onAdminLoginClick={() => setIsLoginModalOpen(true)}
-          />
+          notFoundProjectId || isSyncing ? (
+            <ClientPortalEmptyState
+              invalidProjectId={notFoundProjectId}
+              isLoading={isSyncing}
+              onOpenProjectCode={handleOpenClientProjectCode}
+              onAdminLoginClick={() => setIsLoginModalOpen(true)}
+            />
+          ) : (
+            <HomeGalleryPage
+              siteContent={siteContent}
+              isAdmin={false}
+              onOpenClientPortal={() => setShowPortalModal(true)}
+              onUpdateSiteContent={(next, msg) =>
+                void handleUpdateSiteContent(next, msg)
+              }
+            />
+          )
         ) : (
           <>
             <ProjectHeaderCard
@@ -897,6 +983,35 @@ export function App() {
         onClose={() => setIsGoogleWorkspaceModalOpen(false)}
         onShowToast={(msg) => showToast(msg, 'success')}
       />
+
+      {showPortalModal && (
+        <div
+          className="fixed inset-0 bg-navyDark/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setShowPortalModal(false)}
+        >
+          <div
+            className="max-w-xl w-full relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowPortalModal(false)}
+              className="absolute top-3 right-3 z-10 bg-[#F6F4EF] border border-[#E6DED5] text-[#2E2D2C] w-8 h-8 rounded-sm font-bold text-lg cursor-pointer"
+            >
+              &times;
+            </button>
+            <ClientPortalEmptyState
+              invalidProjectId={notFoundProjectId}
+              isLoading={isSyncing}
+              onOpenProjectCode={handleOpenClientProjectCode}
+              onAdminLoginClick={() => {
+                setShowPortalModal(false);
+                setIsLoginModalOpen(true);
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       <LightboxModal
         imageUrl={lightbox.url}

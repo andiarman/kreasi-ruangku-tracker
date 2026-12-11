@@ -1,0 +1,91 @@
+{
+  "gallery": [
+    {
+      "id": "gal-1",
+      "title": "Courtyard Concrete Residence",
+      "location": "Jakarta Selatan",
+      "category": "Architecture & Interior",
+      "description": "Hunian tropis modern dengan material beton ekspos, bukaan kaca penuh, dan kolam courtyard di tengah bangunan.",
+      "image": "gallery/courtyard-showcase.jpg",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    },
+    {
+      "id": "gal-2",
+      "title": "Minimalist Living & Dining Pavilion",
+      "location": "Kebayoran Baru, Jakarta",
+      "category": "Interior Design",
+      "description": "Penataan ruang keluarga terbuka dengan pencahayaan alami dan palet material hangat.",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    },
+    {
+      "id": "gal-3",
+      "title": "Warm Contemporary House",
+      "location": "BSD City, Tangerang",
+      "category": "Design & Build",
+      "description": "Perancangan dan pembangunan rumah tinggal dua lantai dengan fokus pada sirkulasi udara silang.",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    },
+    {
+      "id": "gal-4",
+      "title": "Studio & Creative Office Space",
+      "location": "Kemang, Jakarta Selatan",
+      "category": "Commercial Interior",
+      "description": "Desain interior ruang kerja kolaboratif dengan partisi kaca dan pencahayaan linear.",
+      "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    },
+    {
+      "id": "gal-5",
+      "title": "Earth-Tone Lounge & Kitchen",
+      "location": "Palu, Sulawesi Tengah",
+      "category": "Interior & Custom Furniture",
+      "description": "Kombinasi kabinet custom, finishing matte alabaster, dan tekstur kayu alami.",
+      "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    },
+    {
+      "id": "gal-6",
+      "title": "Executive Meeting Room",
+      "location": "Jakarta Pusat",
+      "category": "Commercial Build",
+      "description": "Ruang rapat kedap suara dengan rangka aluminium hitam dan tata akustik terukur.",
+      "image": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80",
+      "instagramUrl": "https://www.instagram.com/petative_atelier/"
+    }
+  ],
+  "about": {
+    "headline": "Tentang Petative Atelier",
+    "description": "Petative Atelier adalah studio arsitektur dan interior yang berfokus pada perancangan ruang yang jujur secara material, fungsional, dan selaras dengan karakter penghuninya. Mulai dari tahap konsep desain, gambar kerja, hingga pelaksanaan konstruksi di lapangan, kami menjaga transparansi progres dan kualitas pengerjaan di setiap proyek.",
+    "address": "Architecture & Interior Studio • Indonesia",
+    "instagram": "https://www.instagram.com/petative_atelier/",
+    "whatsapp": "+62 822-3755-4346"
+  },
+  "team": [
+    {
+      "id": "team-1",
+      "name": "Ir. Budi Santoso",
+      "role": "Principal Architect & PM",
+      "photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "id": "team-2",
+      "name": "Ar. Rina Wijaya",
+      "role": "Lead Interior Designer",
+      "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "id": "team-3",
+      "name": "Ir. Dimas Pratama",
+      "role": "Site & Construction Lead",
+      "photo": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "id": "team-4",
+      "name": "Siti Rahmawati",
+      "role": "3D Visualizer & Drafter",
+      "photo": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=500&q=80"
+    }
+  ]
+}

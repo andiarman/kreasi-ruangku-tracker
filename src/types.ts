@@ -69,3 +69,34 @@ export interface ProjectDocument extends DatabasePayload {
   code: string;
   type: string;
 }
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  location: string;
+  category: string;
+  description: string;
+  image: string;
+  instagramUrl?: string;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  photo: string;
+}
+
+export interface AboutInfo {
+  headline: string;
+  description: string;
+  address: string;
+  instagram: string;
+  whatsapp: string;
+}
+
+export interface SiteContent {
+  gallery: GalleryItem[];
+  about: AboutInfo;
+  team: TeamMember[];
+}
